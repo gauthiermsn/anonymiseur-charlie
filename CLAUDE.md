@@ -1,0 +1,83 @@
+# Projet : Anonymiseur Charlie (Charlie Club)
+
+## Le but
+Application locale, gratuite, pour CGP (conseillers en gestion de patrimoine). Avant d'utiliser une IA (Claude, ChatGPT, Mistral…) sans contrat de sous-traitance (DPA), le CGP masque les données personnelles de ses documents (compte rendu, DER, lettre de mission, rapport d'adéquation, avis d'imposition…). L'IA ne voit que des codes ([CLIENT_1], [EMAIL_1]…). Ensuite, l'outil réinjecte les vraies valeurs dans le document rendu par l'IA.
+Juridiquement, c'est une pseudonymisation : une mesure de minimisation, pas une sortie du RGPD. Ne jamais écrire « 100 % anonyme » ni « 100 % sécurisé » dans l'interface ou la documentation.
+
+## Qui je suis
+Je débute en code. Explique chaque étape en une ou deux phrases simples, en français. Avant chaque commande, dis ce qu'elle fait. Réponses courtes.
+
+## Règles de travail
+- Toujours présenter un plan avant de coder et attendre mon accord. Une étape à la fois, avec un test que je peux faire moi-même.
+- Travailler uniquement dans ce dossier et ne pousser que vers github.com/gauthiermsn/anonymiseur-charlie.
+- Ne jamais supprimer un fichier sans me demander.
+- Données fictives uniquement dans le dépôt (tests compris). Aucune clé, aucun mot de passe.
+- Après chaque étape réussie : commit avec un message clair en français, puis push.
+- Si quelque chose n'est pas clair, me poser la question plutôt que deviner.
+
+## Principes non négociables
+1. 100 % local : aucun appel réseau pendant le traitement, aucune télémétrie, aucune IA générative.
+2. Le CGP valide ce qui est masqué : liste des éléments trouvés, à cocher ou décocher, avec ajout manuel d'un élément oublié. Rien n'est exporté sans cette validation.
+3. Propagation : chaque élément est remplacé partout, avec ses variantes (« Camille MARTIN », « Madame Martin », « MARTIN », « Martin », accents et majuscules), y compris dans les tableaux, en-têtes, pieds de page et métadonnées du fichier.
+4. Contrôle anti-fuite obligatoire : après masquage, relire le texte extrait du fichier produit. Si une valeur cochée y est encore présente, l'export est bloqué et l'élément est signalé.
+5. Uniquement des codes réversibles ([CLIENT_1], [CONJOINT_1], [EMAIL_1], [TEL_1], [ADRESSE_1], [IBAN_1], [NIR_1], [CONTRAT_1]…), jamais de faux noms. Le même élément garde le même code dans tous les documents d'un même dossier.
+6. Dans les PDF, effacement réel (redaction PyMuPDF avec apply_redactions), pas un simple rectangle par-dessus. Le texte caché et les métadonnées sont nettoyés.
+7. La table de correspondance reste sur le PC, chiffrée (clé gardée dans le coffre Windows via keyring), et est supprimée automatiquement après la durée choisie (30 jours par défaut).
+8. Liste « jamais masqués » (nom du cabinet, conseiller, assureurs, AMF, ORIAS…).
+9. Par défaut, les âges, montants, objectifs et villes restent visibles, car l'IA en a besoin pour le conseil. Chaque type peut être activé dans Réglages.
+
+## Moteur (Presidio)
+- Microsoft Presidio (licence MIT) : presidio-analyzer pour détecter, presidio-anonymizer pour remplacer, presidio-image-redactor (OCR Tesseract) pour les PDF scannés et les images.
+- Moteur de langue : spaCy avec le modèle français fr_core_news_md (vérifie et indique-moi sa licence avant de l'embarquer).
+- Reconnaisseurs français à écrire (règles et validations) : NIR avec clé de contrôle, IBAN avec clé, SIREN/SIRET (Luhn), téléphones français, e-mails, adresses françaises (numéro + type de voie + code postal), dates de naissance (« né le… »), numéros de contrat ou de compte, civilité + nom (« Madame Martin », « M. et Mme Dupont »).
+- Détection = règles + spaCy, puis fusion, puis propagation des variantes (rapidfuzz pour les formes proches), puis liste blanche.
+
+## Formats
+- Entrée V1 : PDF (texte et scanné), Word (.docx), .txt, .md, Excel (.xlsx), CSV.
+- Sortie : le même format que l'entrée, ou du texte à copier-coller.
+- Word : remplacer dans les paragraphes, tableaux, en-têtes et pieds de page en gardant la mise en forme (python-docx, remplacement sur l'ensemble des « runs » d'un paragraphe).
+- PDF texte : redaction PyMuPDF avec le code écrit à la place, dans une taille de police lisible.
+- PDF scanné : OCR, puis effacement des pixels (sortie en PDF image).
+- Écriture manuscrite, signatures et tampons sont mal lus : le CGP les masque à la main dans l'écran de relecture.
+
+## Réinjection
+- Entrée : le document rendu par l'IA (Word, PDF texte, .txt, .md, ou texte collé).
+- Trouver le dossier automatiquement grâce aux codes présents (ou le choisir à la main).
+- Remplacer chaque code par sa vraie valeur en gardant la mise en forme.
+- Signaler les codes inconnus (inventés par l'IA) : les laisser tels quels, surlignés.
+- Rappeler que le document final contient de nouveau les vraies données.
+
+## Les 4 écrans (fidèles à docs/maquette/maquette.pdf)
+1. Anonymiser : 1 · Vos documents (dépôt multiple, nom du dossier sans nom de client) · 2 · Ce qui sera masqué (tableau : case, élément, type, code, nombre de passages, variantes ; ajout manuel) · 3 · Aperçu (ce que verra l'IA, codes surlignés) · 4 · Contrôle et export (contrôles, format de sortie, bouton « Créer les versions masquées »).
+2. Réinjecter : dossier, document rendu par l'IA, contrôle (codes remplacés, codes inconnus), aperçu final, « Créer le document final ».
+3. Mes dossiers : tableau des dossiers (documents, éléments, dates, suppression auto), Réinjecter / Supprimer, export d'un journal pour le dossier de preuve (sans aucune donnée client).
+4. Réglages : types masqués, liste « jamais masqués », OCR, blocage en cas de fuite, durée de conservation.
+Style (comme charliewealth.fr) : thème clair, fond #f7f8f9, cartes blanches bord #e5e5e5 arrondi 16 px, texte #0a0a0a, secondaire #606672, accent vert #14715a, police Inter uniquement, titres 40 px poids 500 avec un mot en vert, petites étiquettes en majuscules grises, barre d'icônes fine à gauche, barre du haut avec le nom de l'écran.
+
+## Choix techniques
+- Python 3.12, FastAPI sur localhost, ouvert automatiquement dans le navigateur. Interface HTML/CSS + Alpine.js.
+- PyMuPDF, python-docx, openpyxl, presidio-analyzer, presidio-anonymizer, presidio-image-redactor, pytesseract, spaCy fr_core_news_md, rapidfuzz, keyring, cryptography.
+- Données locales dans donnees/ (ignoré par git).
+- Vitesse visée : moins de 5 secondes pour un document texte de 10 pages.
+- Livraison finale : .exe (PyInstaller, version dossier) avec Tesseract et le modèle français inclus, construit par GitHub Actions, téléchargeable sur le site Charlie Club. Le CGP n'installe rien d'autre.
+
+## Tests (le cœur de la qualité)
+- tests/corpus/ : au moins 15 documents fictifs de CGP (comptes rendus, DER, lettres de mission, rapports, avis d'imposition fictif scanné, tableau Excel), avec pour chacun la liste exacte des données à masquer.
+- Un script de score : rappel (part des données masquées, objectif 100 % sur le corpus), faux positifs (mots ordinaires masqués à tort, à réduire), temps par document.
+- Test de fuite systématique : chaque valeur de la liste ne doit plus apparaître dans le texte extrait du fichier produit.
+- Test aller-retour : masquer → simuler une réponse d'IA → réinjecter → retrouver exactement les vraies valeurs.
+- Cas pièges à inclure : nom dans un tableau, nom en majuscules, nom seul (« Martin »), couple (« M. et Mme »), nom dans l'en-tête ou le pied de page, adresse sur deux lignes, IBAN avec espaces.
+
+## Plan des étapes
+1. Squelette : serveur + 4 écrans HTML/CSS fidèles à la maquette, données fictives en dur.
+2. Corpus de test fictif + script de score (avant le moteur).
+3. Moteur de détection : Presidio + spaCy français + reconnaisseurs français + liste blanche + propagation des variantes.
+4. Masquage texte, Word et Excel + contrôle anti-fuite.
+5. Masquage PDF texte (redaction réelle) puis PDF scanné (OCR).
+6. Table de correspondance chiffrée + Mes dossiers + suppression automatique.
+7. Réinjection (Word, PDF, texte) + codes inconnus.
+8. Écrans branchés : relecture, aperçu, contrôles, réglages, journal.
+9. .exe avec Tesseract et le modèle inclus, GitHub Actions, mise en ligne.
+
+## Où on en est
+Dépôt créé et cloné, maquette dans docs/maquette/maquette.pdf. Prochaine étape : l'étape 1.
