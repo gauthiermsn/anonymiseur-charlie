@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titre }} · Anonymiseur Charlie</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/style.css">
+  {# Données fictives de l'étape 1, lues par app.js (ce bloc n'est pas exécuté). #}
+  <script type="application/json" id="donnees-demo">{{ demo | tojson }}</script>
+  <script src="/static/js/app.js"></script>
+  <script defer src="/static/js/alpine-3.14.9.min.js"></script>
+</head>
+<body>
+<div class="cadre">
+  <nav class="barre-gauche" aria-label="Navigation">
+    <div class="logo">C</div>
+    {% set liens = [
+      ("anonymiser", "Anonymiser", '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'),
+      ("reinjecter", "Réinjecter", '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+      ("dossiers", "Mes dossiers", '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>'),
+      ("reglages", "Réglages", '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
+    ] %}
+    {% for cle, nom, dessin in liens %}
+    <a href="/{{ cle }}" class="nav-icone{% if ecran == cle %} actif{% endif %}" title="{{ nom }}" aria-label="{{ nom }}"{% if ecran == cle %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ dessin | safe }}</svg>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <div class="colonne-principale">
+    <header class="barre-haut">
+      <h1>{{ titre }}</h1>
+      <span class="statut-local">Local · rien n'est envoyé</span>
+    </header>
+    <main class="contenu">
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

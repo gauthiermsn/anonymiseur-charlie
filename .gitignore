@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Anonymiseur Charlie : données locales (tables de correspondance, documents)
+donnees/

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div x-data="ecranReinjecter">
+  <p class="etiquette">Après l'IA</p>
+  <h2 class="titre-page">Remettez les vraies données, <em>en un clic</em>.</h2>
+  <p class="sous-titre">L'IA vous a rendu un DER, une lettre de mission ou un rapport avec des codes : l'outil les remplace par les vraies valeurs.</p>
+
+  <div class="grille">
+    <div class="pile">
+      <!-- 1 · Le dossier -->
+      <section class="carte">
+        <div class="carte-entete"><h3 class="carte-titre">1 · Le dossier</h3></div>
+        <div class="fichier" style="background:#fff; border:1px solid var(--vert); padding:12px 14px">
+          <div style="flex:1">
+            <div x-text="infos.dossier.nom"></div>
+            <div class="note" x-text="`${infos.dossier.elements} éléments · créé le ${infos.dossier.cree_le}`"></div>
+          </div>
+          <span class="note" style="color:var(--texte)">Changer ▾</span>
+        </div>
+        <p class="explication note">Trouvé tout seul grâce aux codes du document.</p>
+      </section>
+
+      <!-- 2 · Le document rendu par l'IA -->
+      <section class="carte">
+        <div class="carte-entete">
+          <h3 class="carte-titre">2 · Le document rendu par l'IA</h3>
+          <span class="note">Word, PDF ou texte collé</span>
+        </div>
+        <div class="fichier">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+          <span class="nom" x-text="infos.document"></span>
+          <button class="bouton" type="button">Changer</button>
+        </div>
+        <p class="explication" style="margin-top:4px">ou <a href="#" class="texte-vert" @click.prevent="collerTexte = !collerTexte">collez le texte de la réponse</a></p>
+        <textarea x-show="collerTexte" x-cloak class="champ" rows="5" style="width:100%; margin-top:10px; resize:vertical"
+                  placeholder="Collez ici la réponse de l'IA…" x-model="texteColle"></textarea>
+      </section>
+
+      <!-- 3 · Contrôle -->
+      <section class="carte">
+        <div class="carte-entete"><h3 class="carte-titre">3 · Contrôle</h3></div>
+        <ul class="controles" style="margin:0">
+          <li><span class="signe">✓</span><span x-text="`${infos.codes_remplaces} codes remplacés (${infos.elements_remplaces} éléments)`"></span></li>
+          <li><span class="signe">✓</span>Mise en page du document conservée</li>
+          <li class="alerte"><span class="signe">!</span>
+            <span>1 code inconnu : <span class="code-brut texte-orange" x-text="infos.code_inconnu"></span>, inventé par l'IA. Laissé tel quel, surligné dans le document.</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="pile">
+      <!-- 4 · Aperçu final -->
+      <section class="carte">
+        <div class="carte-entete">
+          <h3 class="carte-titre">4 · Aperçu final</h3>
+          <span class="note">vraies valeurs en vert</span>
+        </div>
+        <div class="encadre" style="line-height: 1.75">
+          <p class="etiquette">Thomas Patrimoine</p>
+          <p style="font-size:15px; font-weight:600; margin:6px 0">Document d'entrée en relation</p>
+          Remis à <span class="valeur-reelle">Madame Camille MARTIN</span><br>
+          Adresse : <span class="valeur-reelle">12 rue Exemple, 75015 Paris</span><br>
+          E-mail : <span class="valeur-reelle">camille.martin@exemple.fr</span>
+          <p style="margin:8px 0 0">Co-souscripteur : <span class="code code-inconnu" x-text="infos.code_inconnu"></span></p>
+        </div>
+      </section>
+
+      <section class="carte">
+        <button class="bouton-principal" type="button" @click="creer">Créer le document final (Word)</button>
+        <div style="display:flex; gap:8px; margin-top:12px">
+          <button class="bouton" type="button" @click="creer">Aussi en PDF</button>
+          <button class="bouton" type="button" @click="creer">Ouvrir le dossier</button>
+        </div>
+        <p class="explication texte-orange">Ce document contient de nouveau les vraies données : ne le renvoyez pas à l'IA.</p>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

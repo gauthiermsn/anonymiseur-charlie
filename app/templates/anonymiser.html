@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div x-data="ecranAnonymiser">
+  <p class="etiquette">Avant l'IA</p>
+  <h2 class="titre-page">Masquez vos données client, <em>en local</em>.</h2>
+  <p class="sous-titre">Déposez vos documents, vérifiez ce qui sera masqué, puis donnez la version codée à votre IA.</p>
+
+  <div class="grille">
+    <div class="pile">
+      <!-- 1 · Vos documents -->
+      <section class="carte">
+        <div class="carte-entete">
+          <h3 class="carte-titre">1 · Vos documents</h3>
+          <span class="note">PDF, Word, texte · même scannés</span>
+        </div>
+        <template x-for="doc in documents" :key="doc.nom">
+          <div class="fichier">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+            <span class="nom" x-text="doc.nom"></span>
+            <span class="note" :class="doc.alerte && 'texte-orange'" x-text="doc.info"></span>
+          </div>
+        </template>
+        <label class="depot" :class="survol && 'survol'"
+               @dragover.prevent="survol = true" @dragleave="survol = false"
+               @drop.prevent="ajouterFichiers($event.dataTransfer.files)">
+          + Glissez d'autres documents du même client
+          <input type="file" multiple hidden @change="ajouterFichiers($event.target.files)">
+        </label>
+        <div class="ligne-champ">
+          <label for="nom-dossier" style="color: var(--texte)">Nom du dossier</label>
+          <input id="nom-dossier" class="champ" x-model="nomDossier">
+          <span class="note">sans nom de client</span>
+        </div>
+      </section>
+
+      <!-- 2 · Ce qui sera masqué -->
+      <section class="carte">
+        <div class="carte-entete">
+          <h3 class="carte-titre">2 · Ce qui sera masqué</h3>
+          <span class="note" x-text="`${elements.length} éléments · ${totalPassages} passages`"></span>
+        </div>
+        <p class="explication" style="margin: -6px 0 10px">Chaque élément est remplacé partout, y compris sous ses formes courtes.</p>
+        <div class="tableau-defilant">
+          <table class="tableau">
+            <thead>
+              <tr><th>Masquer</th><th>Élément trouvé</th><th>Type</th><th>Devient</th><th>Trouvé</th></tr>
+            </thead>
+            <tbody>
+              <template x-for="(el, i) in elements" :key="i">
+                <tr>
+                  <td><input type="checkbox" class="case" :class="el.a_verifier && 'a-verifier'" x-model="el.coche" :aria-label="'Masquer ' + el.valeur"></td>
+                  <td class="valeur">
+                    <span x-text="el.valeur"></span>
+                    <div class="variantes" x-show="el.variantes" x-text="el.variantes"></div>
+                    <div class="variantes texte-orange" x-show="el.a_verifier" x-text="el.a_verifier"></div>
+                  </td>
+                  <td class="type" x-text="el.type"></td>
+                  <td><span class="code-brut" x-text="el.code"></span></td>
+                  <td class="type" x-text="el.passages + '×'"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <form class="ajout" @submit.prevent="ajouterElement">
+          <input class="champ" placeholder="Un nom, un numéro oublié…" x-model="nouveau">
+          <button class="bouton" type="submit">+ Ajouter</button>
+        </form>
+        <p class="explication note">Jamais masqués (vos réglages) : {{ demo.reglages.jamais_masques | join(", ") }}.</p>
+      </section>
+    </div>
+
+    <div class="pile">
+      <!-- 3 · Aperçu -->
+      <section class="carte">
+        <div class="carte-entete">
+          <h3 class="carte-titre">3 · Aperçu</h3>
+          <span class="note">ce que verra l'IA</span>
+        </div>
+        <div class="encadre" style="line-height: 1.75">
+          <p class="etiquette" style="margin-bottom: 8px">Compte rendu · <span x-text="nomDossier"></span></p>
+          Client : Madame <span class="code">[CLIENT_1]</span><br>
+          E-mail : <span class="code">[EMAIL_1]</span>
+          <p style="margin: 8px 0">Madame <span class="code">[CLIENT_1]</span> souhaite faire le point sur son épargne. 42 ans,
+            mariée à <span class="code">[CONJOINT_1]</span>, résidence principale au <span class="code">[ADRESSE_1]</span>.</p>
+          Objectif : préparer la retraite, long terme, 150 000 €.
+        </div>
+        <p class="explication note">Les chiffres utiles au conseil (âge, montants, objectifs) restent visibles. Vous pouvez les masquer dans les réglages.</p>
+      </section>
+
+      <!-- 4 · Contrôle et export -->
+      <section class="carte">
+        <div class="carte-entete">
+          <h3 class="carte-titre">4 · Contrôle et export</h3>
+        </div>
+        <ul class="controles">
+          <li><span class="signe">✓</span>Aucune valeur cochée ne reste dans les documents</li>
+          <li><span class="signe">✓</span>Texte caché du PDF effacé, pas seulement recouvert</li>
+          <template x-if="aVerifier.length">
+            <li class="alerte"><span class="signe">!</span>
+              <span x-text="`${aVerifier.length} élément${aVerifier.length > 1 ? 's' : ''} à vérifier : ` + aVerifier.map(e => '« ' + e.valeur + ' »').join(', ')"></span>
+            </li>
+          </template>
+        </ul>
+        <div class="bascule" role="group" aria-label="Format de sortie">
+          <button type="button" :class="format === 'meme' && 'choisi'" @click="format = 'meme'">Même format (PDF, Word)</button>
+          <button type="button" :class="format === 'texte' && 'choisi'" @click="format = 'texte'">Texte à copier-coller</button>
+        </div>
+        <button class="bouton-principal" type="button" @click="creer">Créer les versions masquées</button>
+        <p class="explication">La table de correspondance reste chiffrée sur cet ordinateur. C'est une pseudonymisation : une très bonne mesure de minimisation, à garder dans votre dossier de preuve.</p>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

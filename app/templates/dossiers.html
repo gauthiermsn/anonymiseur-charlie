@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div x-data="ecranDossiers">
+  <p class="etiquette">Mes dossiers</p>
+  <h2 class="titre-page">Vos tables de correspondance, <em>sous clé</em>.</h2>
+  <p class="sous-titre">Une table par dossier, chiffrée sur cet ordinateur. Sans elle, personne ne peut retrouver les vraies valeurs.</p>
+
+  <section class="carte" style="padding: 8px 10px; margin-bottom: 18px">
+    <table class="tableau tableau-large">
+      <thead>
+        <tr><th>Dossier</th><th>Documents</th><th>Éléments masqués</th><th>Créé le</th><th>Suppression auto</th><th class="actions">Actions</th></tr>
+      </thead>
+      <tbody>
+        <template x-for="d in dossiers" :key="d.nom">
+          <tr>
+            <td x-text="d.nom"></td>
+            <td x-text="pluriel(d.documents, 'document')"></td>
+            <td x-text="pluriel(d.elements, 'élément')"></td>
+            <td x-text="d.cree_le"></td>
+            <td :class="d.jours_restants <= 10 && 'texte-orange'" x-text="`dans ${d.jours_restants} jours`"></td>
+            <td class="actions">
+              <a class="bouton" href="/reinjecter">Réinjecter</a>
+              <button class="bouton bouton-orange" type="button" @click="supprimer(d)">Supprimer</button>
+            </td>
+          </tr>
+        </template>
+        <template x-if="!dossiers.length"><tr><td colspan="6" class="note">Aucun dossier.</td></tr></template>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="grille">
+    <section class="carte" style="height:100%">
+      <h3 class="carte-titre" style="font-size:15px; margin-bottom:6px">Pourquoi une suppression automatique ?</h3>
+      <p class="explication" style="margin:0; font-size:14px">Une table ne sert qu'à réinjecter les vraies valeurs. Une fois le document final créé, la garder plus longtemps n'apporte rien. La durée se règle dans Réglages.</p>
+    </section>
+    <section class="carte">
+      <h3 class="carte-titre" style="font-size:15px; margin-bottom:6px">Journal pour votre dossier de preuve</h3>
+      <p class="explication" style="margin:0 0 12px; font-size:14px">Date, dossier, types d'éléments masqués et contrôle réussi, sans aucune donnée client.</p>
+      <button class="bouton" type="button" @click="exporterJournal">Exporter le journal</button>
+    </section>
+  </div>
+</div>
+{% endblock %}

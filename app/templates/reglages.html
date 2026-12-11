@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div x-data="ecranReglages">
+  <p class="etiquette">Une seule fois</p>
+  <h2 class="titre-page">Réglages, <em>à votre cabinet</em>.</h2>
+  <p class="sous-titre">Choisissez ce qui est masqué par défaut. Vous pourrez toujours décocher ou ajouter au cas par cas.</p>
+
+  <div class="grille">
+    <!-- Ce qui est masqué -->
+    <section class="carte">
+      <h3 class="carte-titre" style="margin-bottom:6px">Ce qui est masqué</h3>
+      <template x-for="t in types" :key="t.nom">
+        <label class="ligne-reglage">
+          <span x-text="t.nom"></span>
+          <input type="checkbox" class="interrupteur" x-model="t.actif">
+        </label>
+      </template>
+      <p class="explication note">Lieux, montants et employeurs restent visibles par défaut : l'IA en a souvent besoin pour le conseil.</p>
+    </section>
+
+    <div class="pile">
+      <!-- Jamais masqués -->
+      <section class="carte">
+        <h3 class="carte-titre">Jamais masqués</h3>
+        <p class="explication" style="margin-top:6px">Votre cabinet, vos conseillers, vos partenaires : ils restent lisibles.</p>
+        <div class="pastilles">
+          <template x-for="nom in jamaisMasques" :key="nom">
+            <span class="pastille"><span x-text="nom"></span><button type="button" @click="retirer(nom)" :aria-label="'Retirer ' + nom">×</button></span>
+          </template>
+        </div>
+        <form class="ajout" style="margin:0" @submit.prevent="ajouter">
+          <input class="champ" placeholder="Ajouter un nom…" x-model="nouveau">
+          <button class="bouton" type="submit">Ajouter</button>
+        </form>
+      </section>
+
+      <!-- Sécurité -->
+      <section class="carte">
+        <h3 class="carte-titre" style="margin-bottom:6px">Sécurité</h3>
+        <label class="ligne-reglage">
+          <span>Lire les PDF scannés (OCR)</span>
+          <input type="checkbox" class="interrupteur" x-model="ocr">
+        </label>
+        <label class="ligne-reglage">
+          <span>Bloquer l'export si un élément reste visible</span>
+          <input type="checkbox" class="interrupteur" x-model="bloquerFuite">
+        </label>
+        <div class="ligne-reglage">
+          <label for="duree">Supprimer les tables après</label>
+          <select id="duree" class="choix-liste" x-model.number="duree">
+            <template x-for="j in durees" :key="j">
+              <option :value="j" x-text="j + ' jours'" :selected="j === duree"></option>
+            </template>
+          </select>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

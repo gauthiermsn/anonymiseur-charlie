@@ -68,6 +68,12 @@ Style (comme charliewealth.fr) : thème clair, fond #f7f8f9, cartes blanches bor
 - Test aller-retour : masquer → simuler une réponse d'IA → réinjecter → retrouver exactement les vraies valeurs.
 - Cas pièges à inclure : nom dans un tableau, nom en majuscules, nom seul (« Martin »), couple (« M. et Mme »), nom dans l'en-tête ou le pied de page, adresse sur deux lignes, IBAN avec espaces.
 
+## Licence
+- Le projet est sous GNU AGPL-3.0 (fichier LICENSE), car PyMuPDF est sous AGPL-3.0. Le code source reste public sur GitHub.
+- fr_core_news_md est sous LGPL-LR : embarqué sans modification, avec sa licence.
+- Tout composant ajouté (bibliothèque, police, script, binaire) doit être inscrit dans licences/README.md, avec le texte de sa licence si elle l'exige. Vérifier sa compatibilité avec l'AGPL-3.0 avant de l'ajouter.
+- Aucun fichier chargé depuis internet par l'interface : polices et scripts sont copiés dans app/static/.
+
 ## Plan des étapes
 1. Squelette : serveur + 4 écrans HTML/CSS fidèles à la maquette, données fictives en dur.
 2. Corpus de test fictif + script de score (avant le moteur).
@@ -80,4 +86,4 @@ Style (comme charliewealth.fr) : thème clair, fond #f7f8f9, cartes blanches bor
 9. .exe avec Tesseract et le modèle inclus, GitHub Actions, mise en ligne.
 
 ## Où on en est
-Dépôt créé et cloné, maquette dans docs/maquette/maquette.pdf. Prochaine étape : l'étape 1.
+Étape 1 faite : serveur FastAPI (127.0.0.1:8765, lancé par `python -m app`) et 4 écrans fidèles à la maquette, données fictives dans app/donnees_demo.py. Licence passée en AGPL-3.0. Prochaine étape : l'étape 2 (corpus de test + script de score).
