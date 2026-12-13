@@ -1,0 +1,131 @@
+{
+  "document": "B03_rapport_adequation_de_la_tour.pdf",
+  "dossier": "B - de La Tour",
+  "format": "pdf",
+  "scanne": false,
+  "description": "Rapport d'adéquation (PDF texte) du couple de La Tour.",
+  "pieges": [
+    "particule dans l'en-tête et les métadonnées PDF",
+    "prénoms seuls dans une clause bénéficiaire (« Rose et Arnaud »)",
+    "dates de naissance jj/mm/aaaa",
+    "noms de fonds et d'assureurs à garder"
+  ],
+  "total_passages_a_masquer": 15,
+  "a_masquer": [
+    {
+      "valeur": "DE LA TOUR",
+      "type": "CLIENT",
+      "personne": "F2",
+      "entite": "F2",
+      "passages": 1
+    },
+    {
+      "valeur": "M. et Mme de La Tour",
+      "type": "CLIENT",
+      "personne": "F2",
+      "entite": "F2",
+      "passages": 1
+    },
+    {
+      "valeur": "Arnaud",
+      "type": "ENFANT",
+      "personne": "P11",
+      "entite": "P11",
+      "passages": 1
+    },
+    {
+      "valeur": "Jean-Pierre de La Tour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 2
+    },
+    {
+      "valeur": "0012 7745 213",
+      "type": "CONTRAT",
+      "personne": "P5",
+      "entite": "P5-AV",
+      "passages": 2
+    },
+    {
+      "valeur": "21/06/1958",
+      "type": "DATE_NAISSANCE",
+      "personne": "P5",
+      "entite": "P5-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "jp.delatour@example.com",
+      "type": "EMAIL",
+      "personne": "P5",
+      "entite": "P5-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "Hélène de La Tour",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 2
+    },
+    {
+      "valeur": "Mme de La Tour",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 1
+    },
+    {
+      "valeur": "CA-88 0142 557",
+      "type": "CONTRAT",
+      "personne": "P6",
+      "entite": "P6-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "03/10/1961",
+      "type": "DATE_NAISSANCE",
+      "personne": "P6",
+      "entite": "P6-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "Rose",
+      "type": "ENFANT",
+      "personne": "P7",
+      "entite": "P7",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "65 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "850 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "Cardif",
+      "passages": 1
+    },
+    {
+      "valeur": "Comgest Monde",
+      "passages": 1
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 2
+    },
+    {
+      "valeur": "Swiss Life",
+      "passages": 2
+    }
+  ],
+  "indifferent": []
+}

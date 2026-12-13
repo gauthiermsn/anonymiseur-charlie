@@ -1,0 +1,125 @@
+{
+  "document": "C03_echange_mails_petit.txt",
+  "dossier": "C - Petit",
+  "format": "txt",
+  "scanne": false,
+  "description": "Échange d'e-mails copié en texte (en-têtes, signature, message cité).",
+  "pieges": [
+    "nom et e-mail dans les en-têtes du message (« De : »)",
+    "prénoms seuls (« Marc », « Sophie »)",
+    "signature avec SIRET et téléphone",
+    "message cité avec « > »",
+    "« Petit à petit » en début de phrase à garder",
+    "téléphone en +33"
+  ],
+  "total_passages_a_masquer": 12,
+  "a_masquer": [
+    {
+      "valeur": "Madame Petit",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "Sophie",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "Sophie PETIT",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "Sophie Petit",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "sophie.petit@example.com",
+      "type": "EMAIL",
+      "personne": "P8",
+      "entite": "P8-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "812 345 676 00025",
+      "type": "SIRET",
+      "personne": "P8",
+      "entite": "P8-SIRET",
+      "passages": 1
+    },
+    {
+      "valeur": "SAS Petit Créations",
+      "type": "ENTREPRISE",
+      "personne": "P8",
+      "entite": "P8-SOC",
+      "passages": 1
+    },
+    {
+      "valeur": "01 99 00 56 78",
+      "type": "TEL",
+      "personne": "P8",
+      "entite": "P8-TEL2",
+      "passages": 1
+    },
+    {
+      "valeur": "M. Lebon",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "Marc",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "marc.lebon@example.com",
+      "type": "EMAIL",
+      "personne": "P9",
+      "entite": "P9-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "+33 6 39 98 34 57",
+      "type": "TEL",
+      "personne": "P9",
+      "entite": "P9-TEL",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 3
+    },
+    {
+      "valeur": "Petit à petit",
+      "passages": 1
+    },
+    {
+      "valeur": "contact.horizon@example.com",
+      "passages": 2
+    }
+  ],
+  "indifferent": []
+}

@@ -1,0 +1,136 @@
+{
+  "document": "D03_rapport_adequation_rose.md",
+  "dossier": "D - Rose",
+  "format": "md",
+  "scanne": false,
+  "description": "Rapport d'adéquation (Markdown) de Bernard Rose, client âgé.",
+  "pieges": [
+    "prénoms seuls (Claire, Thomas, Lucas)",
+    "nom en majuscules dans le titre",
+    "« la Ville rose » à garder",
+    "notaire (tiers)",
+    "montants et âges à garder"
+  ],
+  "total_passages_a_masquer": 12,
+  "a_masquer": [
+    {
+      "valeur": "Bernard ROSE",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "Bernard Rose",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "4455-0098-12",
+      "type": "CONTRAT",
+      "personne": "P10",
+      "entite": "P10-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "bernard.rose@example.com",
+      "type": "EMAIL",
+      "personne": "P10",
+      "entite": "P10-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "01 99 00 23 45",
+      "type": "TEL",
+      "personne": "P10",
+      "entite": "P10-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Claire",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 1
+    },
+    {
+      "valeur": "Claire Fabre",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme Fabre",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 1
+    },
+    {
+      "valeur": "Thomas",
+      "type": "ENFANT",
+      "personne": "P15",
+      "entite": "P15",
+      "passages": 1
+    },
+    {
+      "valeur": "Thomas Rose",
+      "type": "ENFANT",
+      "personne": "P15",
+      "entite": "P15",
+      "passages": 1
+    },
+    {
+      "valeur": "Maître Isabelle Girard",
+      "type": "PERSONNE",
+      "personne": "P16",
+      "entite": "P16",
+      "passages": 1
+    },
+    {
+      "valeur": "Lucas",
+      "type": "PERSONNE",
+      "personne": "P17",
+      "entite": "P17",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "180 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "19 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "26/11/2026",
+      "passages": 1
+    },
+    {
+      "valeur": "79 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 1
+    },
+    {
+      "valeur": "Suravenir",
+      "passages": 1
+    },
+    {
+      "valeur": "Toulouse",
+      "passages": 1
+    },
+    {
+      "valeur": "la Ville rose",
+      "passages": 1
+    }
+  ],
+  "indifferent": []
+}

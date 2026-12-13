@@ -1,0 +1,120 @@
+{
+  "document": "A06_notes_rdv_martin.txt",
+  "dossier": "A - Martin",
+  "format": "txt",
+  "scanne": false,
+  "description": "Notes brutes prises pendant le rendez-vous (texte), sans mise en forme.",
+  "pieges": [
+    "tout en minuscules (« camille martin », « mme martin », « léa »)",
+    "téléphones avec points et sans espaces",
+    "NIR avec des points",
+    "NIR collé",
+    "IBAN sans espaces"
+  ],
+  "total_passages_a_masquer": 16,
+  "a_masquer": [
+    {
+      "valeur": "FR7699990001234567890123485",
+      "type": "IBAN",
+      "personne": "F1",
+      "entite": "F1-IBAN",
+      "passages": 1
+    },
+    {
+      "valeur": "camille",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 2
+    },
+    {
+      "valeur": "camille martin",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "mme martin",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "camille.martin@example.com",
+      "type": "EMAIL",
+      "personne": "P1",
+      "entite": "P1-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "2.72.03.69.266.045.15",
+      "type": "NIR",
+      "personne": "P1",
+      "entite": "P1-NIR",
+      "passages": 1
+    },
+    {
+      "valeur": "06.39.98.12.34",
+      "type": "TEL",
+      "personne": "P1",
+      "entite": "P1-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "laurent",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 4
+    },
+    {
+      "valeur": "170097511200801",
+      "type": "NIR",
+      "personne": "P2",
+      "entite": "P2-NIR",
+      "passages": 1
+    },
+    {
+      "valeur": "0639985678",
+      "type": "TEL",
+      "personne": "P2",
+      "entite": "P2-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "léa",
+      "type": "ENFANT",
+      "personne": "P3",
+      "entite": "P3",
+      "passages": 1
+    },
+    {
+      "valeur": "hugo",
+      "type": "ENFANT",
+      "personne": "P4",
+      "entite": "P4",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "56 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "Lille",
+      "passages": 1
+    },
+    {
+      "valeur": "Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "Saint-Martin-d'Hères",
+      "passages": 1
+    }
+  ],
+  "indifferent": []
+}

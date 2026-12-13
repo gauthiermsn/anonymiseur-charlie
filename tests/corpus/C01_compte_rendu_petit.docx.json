@@ -1,0 +1,221 @@
+{
+  "document": "C01_compte_rendu_petit.docx",
+  "dossier": "C - Petit",
+  "format": "docx",
+  "scanne": false,
+  "description": "Compte rendu de rendez-vous (Word) de Sophie Petit, chef d'entreprise.",
+  "pieges": [
+    "nom qui est un mot courant (Petit) : « Petit rappel », « petit capital » à garder",
+    "« Lebon » (nom qui ressemble à un mot) et « bon de capitalisation » à garder",
+    "nom composé de l'enfant (Lebon-Petit)",
+    "partenaire de PACS au nom différent",
+    "nom de société contenant le nom (SAS Petit Créations)",
+    "SIRET (Luhn) avec espaces",
+    "nom dans l'en-tête et les métadonnées (commentaires)",
+    "deux IBAN",
+    "NIR avec espaces"
+  ],
+  "total_passages_a_masquer": 26,
+  "a_masquer": [
+    {
+      "valeur": "Jules Lebon-Petit",
+      "type": "ENFANT",
+      "personne": "P12",
+      "entite": "P12",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme Petit",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "Sophie PETIT",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 3
+    },
+    {
+      "valeur": "Sophie Petit",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "5 impasse des Mouettes",
+      "type": "ADRESSE",
+      "personne": "P8",
+      "entite": "P8-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "SP-2021-889034",
+      "type": "CONTRAT",
+      "personne": "P8",
+      "entite": "P8-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "9 février 1981",
+      "type": "DATE_NAISSANCE",
+      "personne": "P8",
+      "entite": "P8-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "sophie.petit@example.com",
+      "type": "EMAIL",
+      "personne": "P8",
+      "entite": "P8-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "s.petit@example.com",
+      "type": "EMAIL",
+      "personne": "P8",
+      "entite": "P8-EMAIL2",
+      "passages": 1
+    },
+    {
+      "valeur": "FR76 9999 2007 8923 4567 8901 234",
+      "type": "IBAN",
+      "personne": "P8",
+      "entite": "P8-IBAN",
+      "passages": 1
+    },
+    {
+      "valeur": "FR76 9999 2007 8998 7654 3210 967",
+      "type": "IBAN",
+      "personne": "P8",
+      "entite": "P8-IBAN-SOC",
+      "passages": 1
+    },
+    {
+      "valeur": "2 81 02 44 109 033 08",
+      "type": "NIR",
+      "personne": "P8",
+      "entite": "P8-NIR",
+      "passages": 1
+    },
+    {
+      "valeur": "PER-IND-77812",
+      "type": "CONTRAT",
+      "personne": "P8",
+      "entite": "P8-PER",
+      "passages": 1
+    },
+    {
+      "valeur": "812 345 676 00025",
+      "type": "SIRET",
+      "personne": "P8",
+      "entite": "P8-SIRET",
+      "passages": 2
+    },
+    {
+      "valeur": "852 987 650 00011",
+      "type": "SIRET",
+      "personne": "P8",
+      "entite": "P8-SIRET2",
+      "passages": 1
+    },
+    {
+      "valeur": "SAS Petit Créations",
+      "type": "ENTREPRISE",
+      "personne": "P8",
+      "entite": "P8-SOC",
+      "passages": 3
+    },
+    {
+      "valeur": "06 39 98 34 56",
+      "type": "TEL",
+      "personne": "P8",
+      "entite": "P8-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "01 99 00 56 78",
+      "type": "TEL",
+      "personne": "P8",
+      "entite": "P8-TEL2",
+      "passages": 1
+    },
+    {
+      "valeur": "M. Lebon",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "Marc Lebon",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 2
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "300 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "45 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "47 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "8 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "85 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 1
+    },
+    {
+      "valeur": "Nantes",
+      "passages": 1
+    },
+    {
+      "valeur": "Petit rappel",
+      "passages": 1
+    },
+    {
+      "valeur": "SL Holding",
+      "passages": 1
+    },
+    {
+      "valeur": "Spirica",
+      "passages": 1
+    },
+    {
+      "valeur": "bon de capitalisation",
+      "passages": 1
+    },
+    {
+      "valeur": "petit capital",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "44000 Nantes",
+      "passages": 1
+    }
+  ]
+}

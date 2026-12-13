@@ -1,0 +1,160 @@
+{
+  "document": "D02_lettre_mission_rose.pdf",
+  "dossier": "D - Rose",
+  "format": "pdf",
+  "scanne": false,
+  "description": "Lettre de mission (PDF texte) de Bernard Rose.",
+  "pieges": [
+    "adresse sur plusieurs lignes",
+    "nom en majuscules dans le pied de page",
+    "« Cher Monsieur Rose »",
+    "nom dans le sujet des métadonnées PDF",
+    "date de naissance jj/mm/aaaa"
+  ],
+  "total_passages_a_masquer": 17,
+  "a_masquer": [
+    {
+      "valeur": "Bernard ROSE",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 4
+    },
+    {
+      "valeur": "M. ROSE",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "M. Rose",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "Monsieur Rose",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "27 chemin des Vignes",
+      "type": "ADRESSE",
+      "personne": "P10",
+      "entite": "P10-ADR",
+      "passages": 2
+    },
+    {
+      "valeur": "4455-0098-12",
+      "type": "CONTRAT",
+      "personne": "P10",
+      "entite": "P10-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "30/11/1947",
+      "type": "DATE_NAISSANCE",
+      "personne": "P10",
+      "entite": "P10-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "Claire",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme Fabre",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 1
+    },
+    {
+      "valeur": "Thomas",
+      "type": "ENFANT",
+      "personne": "P15",
+      "entite": "P15",
+      "passages": 1
+    },
+    {
+      "valeur": "Maître Isabelle Girard",
+      "type": "PERSONNE",
+      "personne": "P16",
+      "entite": "P16",
+      "passages": 1
+    },
+    {
+      "valeur": "Lucas",
+      "type": "PERSONNE",
+      "personne": "P17",
+      "entite": "P17",
+      "passages": 1
+    },
+    {
+      "valeur": "Lucas Fabre",
+      "type": "PERSONNE",
+      "personne": "P17",
+      "entite": "P17",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "25 avenue Victor-Hugo",
+      "passages": 1
+    },
+    {
+      "valeur": "69002 Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "79 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "99 000 123",
+      "passages": 1
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 2
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 2
+    },
+    {
+      "valeur": "Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "ORIAS",
+      "passages": 1
+    },
+    {
+      "valeur": "Suravenir",
+      "passages": 1
+    },
+    {
+      "valeur": "petit-fils",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "31500 TOULOUSE",
+      "passages": 1
+    },
+    {
+      "valeur": "31500 Toulouse",
+      "passages": 1
+    }
+  ]
+}

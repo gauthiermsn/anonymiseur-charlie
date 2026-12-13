@@ -1,0 +1,262 @@
+{
+  "document": "B01_compte_rendu_de_la_tour.md",
+  "dossier": "B - de La Tour",
+  "format": "md",
+  "scanne": false,
+  "description": "Compte rendu de rendez-vous (Markdown) du couple de La Tour.",
+  "pieges": [
+    "particule (« de La Tour », « DE LA TOUR »)",
+    "prénom composé (Jean-Pierre)",
+    "« née Blanc » (nom qui est un mot courant)",
+    "enfants (« Rose » est aussi un mot courant)",
+    "« Mont-Blanc », « vin blanc », « mandat en blanc », « le tour de la question » à garder",
+    "téléphone au format +33 (0)6",
+    "nom dans un tableau Markdown",
+    "NIR avec espaces"
+  ],
+  "total_passages_a_masquer": 29,
+  "a_masquer": [
+    {
+      "valeur": "M. et Mme de La Tour",
+      "type": "CLIENT",
+      "personne": "F2",
+      "entite": "F2",
+      "passages": 1
+    },
+    {
+      "valeur": "14 allée des Platanes",
+      "type": "ADRESSE",
+      "personne": "F2",
+      "entite": "F2-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "Arnaud",
+      "type": "ENFANT",
+      "personne": "P11",
+      "entite": "P11",
+      "passages": 2
+    },
+    {
+      "valeur": "Arnaud de La Tour",
+      "type": "ENFANT",
+      "personne": "P11",
+      "entite": "P11",
+      "passages": 1
+    },
+    {
+      "valeur": "Jean-Pierre",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "Jean-Pierre de La Tour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 2
+    },
+    {
+      "valeur": "M. de La Tour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 3
+    },
+    {
+      "valeur": "0012 7745 213",
+      "type": "CONTRAT",
+      "personne": "P5",
+      "entite": "P5-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "21 juin 1958",
+      "type": "DATE_NAISSANCE",
+      "personne": "P5",
+      "entite": "P5-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "jp.delatour@example.com",
+      "type": "EMAIL",
+      "personne": "P5",
+      "entite": "P5-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "1 58 06 33 063 112 34",
+      "type": "NIR",
+      "personne": "P5",
+      "entite": "P5-NIR",
+      "passages": 1
+    },
+    {
+      "valeur": "+33 (0)6 39 98 23 45",
+      "type": "TEL",
+      "personne": "P5",
+      "entite": "P5-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Blanc",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 2
+    },
+    {
+      "valeur": "Hélène",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 2
+    },
+    {
+      "valeur": "Hélène de La Tour",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme de La Tour",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 1
+    },
+    {
+      "valeur": "CA-88 0142 557",
+      "type": "CONTRAT",
+      "personne": "P6",
+      "entite": "P6-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "3 octobre 1961",
+      "type": "DATE_NAISSANCE",
+      "personne": "P6",
+      "entite": "P6-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "helene.delatour@example.com",
+      "type": "EMAIL",
+      "personne": "P6",
+      "entite": "P6-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 23 46",
+      "type": "TEL",
+      "personne": "P6",
+      "entite": "P6-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Rose",
+      "type": "ENFANT",
+      "personne": "P7",
+      "entite": "P7",
+      "passages": 2
+    },
+    {
+      "valeur": "Rose de La Tour",
+      "type": "ENFANT",
+      "personne": "P7",
+      "entite": "P7",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "1 200 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "18 novembre 2026",
+      "passages": 1
+    },
+    {
+      "valeur": "32 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "35 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "410 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "65 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "68 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "850 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "Bordeaux",
+      "passages": 1
+    },
+    {
+      "valeur": "Cardif",
+      "passages": 1
+    },
+    {
+      "valeur": "Chamonix",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 1
+    },
+    {
+      "valeur": "Lille",
+      "passages": 1
+    },
+    {
+      "valeur": "Mont-Blanc",
+      "passages": 1
+    },
+    {
+      "valeur": "Saint-Émilion",
+      "passages": 1
+    },
+    {
+      "valeur": "Swiss Life",
+      "passages": 1
+    },
+    {
+      "valeur": "le tour de la question",
+      "passages": 1
+    },
+    {
+      "valeur": "mandat en blanc",
+      "passages": 1
+    },
+    {
+      "valeur": "rosé",
+      "passages": 1
+    },
+    {
+      "valeur": "vin blanc",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "33000 Bordeaux",
+      "passages": 1
+    }
+  ]
+}

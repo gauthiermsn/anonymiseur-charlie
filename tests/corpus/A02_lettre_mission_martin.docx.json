@@ -1,0 +1,171 @@
+{
+  "document": "A02_lettre_mission_martin.docx",
+  "dossier": "A - Martin",
+  "format": "docx",
+  "scanne": false,
+  "description": "Lettre de mission (Word) du couple Martin.",
+  "pieges": [
+    "adresse sur plusieurs lignes",
+    "dates de naissance au format jj/mm/aaaa",
+    "noms dans le tableau des signatures",
+    "nom dans le pied de page et le titre du fichier",
+    "en-tête du cabinet (ORIAS, adresse) à garder",
+    "SIREN du cabinet à garder"
+  ],
+  "total_passages_a_masquer": 15,
+  "a_masquer": [
+    {
+      "valeur": "M. et Mme MARTIN",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 1
+    },
+    {
+      "valeur": "MARTIN",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 2
+    },
+    {
+      "valeur": "12 rue des Lilas",
+      "type": "ADRESSE",
+      "personne": "F1",
+      "entite": "F1-ADR",
+      "passages": 2
+    },
+    {
+      "valeur": "Résidence Les Tilleuls - Bât. B",
+      "type": "ADRESSE",
+      "personne": "F1",
+      "entite": "F1-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "Camille MARTIN",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 2
+    },
+    {
+      "valeur": "14/03/1972",
+      "type": "DATE_NAISSANCE",
+      "personne": "P1",
+      "entite": "P1-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "Laurent MARTIN",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 2
+    },
+    {
+      "valeur": "M. Martin",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 1
+    },
+    {
+      "valeur": "02/09/1970",
+      "type": "DATE_NAISSANCE",
+      "personne": "P2",
+      "entite": "P2-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "Léa",
+      "type": "ENFANT",
+      "personne": "P3",
+      "entite": "P3",
+      "passages": 1
+    },
+    {
+      "valeur": "Hugo",
+      "type": "ENFANT",
+      "personne": "P4",
+      "entite": "P4",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "12 novembre 2026",
+      "passages": 1
+    },
+    {
+      "valeur": "25 avenue Victor-Hugo",
+      "passages": 1
+    },
+    {
+      "valeur": "69002 Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "900 123 456",
+      "passages": 1
+    },
+    {
+      "valeur": "99 000 123",
+      "passages": 2
+    },
+    {
+      "valeur": "AMF",
+      "passages": 1
+    },
+    {
+      "valeur": "Autorité des marchés financiers",
+      "passages": 1
+    },
+    {
+      "valeur": "CNCGP",
+      "passages": 1
+    },
+    {
+      "valeur": "Generali",
+      "passages": 1
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 2
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 3
+    },
+    {
+      "valeur": "Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "ORIAS",
+      "passages": 2
+    },
+    {
+      "valeur": "RCS Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "Swiss Life",
+      "passages": 1
+    },
+    {
+      "valeur": "contact.horizon@example.com",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "69003 LYON",
+      "passages": 1
+    },
+    {
+      "valeur": "69003 Lyon",
+      "passages": 1
+    }
+  ]
+}

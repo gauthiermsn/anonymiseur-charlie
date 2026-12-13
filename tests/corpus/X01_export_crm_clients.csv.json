@@ -1,0 +1,320 @@
+{
+  "document": "X01_export_crm_clients.csv",
+  "dossier": "X - Export CRM",
+  "format": "csv",
+  "scanne": false,
+  "description": "Export CSV de la base clients (plusieurs dossiers dans un fichier).",
+  "pieges": [
+    "nom et prénom dans des colonnes séparées",
+    "noms en majuscules (MARTIN, DE LA TOUR, ROSE)",
+    "plusieurs clients dans un même fichier",
+    "séparateur « ; » et BOM (export Excel)",
+    "villes et conseiller à garder"
+  ],
+  "total_passages_a_masquer": 42,
+  "a_masquer": [
+    {
+      "valeur": "MARTIN",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 2
+    },
+    {
+      "valeur": "12 rue des Lilas",
+      "type": "ADRESSE",
+      "personne": "F1",
+      "entite": "F1-ADR",
+      "passages": 2
+    },
+    {
+      "valeur": "DE LA TOUR",
+      "type": "CLIENT",
+      "personne": "F2",
+      "entite": "F2",
+      "passages": 2
+    },
+    {
+      "valeur": "14 allée des Platanes",
+      "type": "ADRESSE",
+      "personne": "F2",
+      "entite": "F2-ADR",
+      "passages": 2
+    },
+    {
+      "valeur": "Camille",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "14/03/1972",
+      "type": "DATE_NAISSANCE",
+      "personne": "P1",
+      "entite": "P1-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "camille.martin@example.com",
+      "type": "EMAIL",
+      "personne": "P1",
+      "entite": "P1-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 12 34",
+      "type": "TEL",
+      "personne": "P1",
+      "entite": "P1-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Bernard",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "ROSE",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "27 chemin des Vignes",
+      "type": "ADRESSE",
+      "personne": "P10",
+      "entite": "P10-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "30/11/1947",
+      "type": "DATE_NAISSANCE",
+      "personne": "P10",
+      "entite": "P10-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "bernard.rose@example.com",
+      "type": "EMAIL",
+      "personne": "P10",
+      "entite": "P10-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "01 99 00 23 45",
+      "type": "TEL",
+      "personne": "P10",
+      "entite": "P10-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Laurent",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 1
+    },
+    {
+      "valeur": "02/09/1970",
+      "type": "DATE_NAISSANCE",
+      "personne": "P2",
+      "entite": "P2-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "l.martin@example.com",
+      "type": "EMAIL",
+      "personne": "P2",
+      "entite": "P2-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 56 78",
+      "type": "TEL",
+      "personne": "P2",
+      "entite": "P2-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Jean-Pierre",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "21/06/1958",
+      "type": "DATE_NAISSANCE",
+      "personne": "P5",
+      "entite": "P5-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "jp.delatour@example.com",
+      "type": "EMAIL",
+      "personne": "P5",
+      "entite": "P5-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "+33 (0)6 39 98 23 45",
+      "type": "TEL",
+      "personne": "P5",
+      "entite": "P5-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Hélène",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 1
+    },
+    {
+      "valeur": "03/10/1961",
+      "type": "DATE_NAISSANCE",
+      "personne": "P6",
+      "entite": "P6-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "helene.delatour@example.com",
+      "type": "EMAIL",
+      "personne": "P6",
+      "entite": "P6-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 23 46",
+      "type": "TEL",
+      "personne": "P6",
+      "entite": "P6-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "PETIT",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "Sophie",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "5 impasse des Mouettes",
+      "type": "ADRESSE",
+      "personne": "P8",
+      "entite": "P8-ADR",
+      "passages": 2
+    },
+    {
+      "valeur": "09/02/1981",
+      "type": "DATE_NAISSANCE",
+      "personne": "P8",
+      "entite": "P8-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "sophie.petit@example.com",
+      "type": "EMAIL",
+      "personne": "P8",
+      "entite": "P8-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 34 56",
+      "type": "TEL",
+      "personne": "P8",
+      "entite": "P8-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "LEBON",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "Marc",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "17/05/1979",
+      "type": "DATE_NAISSANCE",
+      "personne": "P9",
+      "entite": "P9-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "marc.lebon@example.com",
+      "type": "EMAIL",
+      "personne": "P9",
+      "entite": "P9-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "+33 6 39 98 34 57",
+      "type": "TEL",
+      "personne": "P9",
+      "entite": "P9-TEL",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "26/11/2026",
+      "passages": 1
+    },
+    {
+      "valeur": "Bordeaux",
+      "passages": 2
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 7
+    },
+    {
+      "valeur": "Lyon",
+      "passages": 2
+    },
+    {
+      "valeur": "Nantes",
+      "passages": 2
+    },
+    {
+      "valeur": "Toulouse",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "31500",
+      "passages": 1
+    },
+    {
+      "valeur": "33000",
+      "passages": 2
+    },
+    {
+      "valeur": "44000",
+      "passages": 2
+    },
+    {
+      "valeur": "69003",
+      "passages": 2
+    }
+  ]
+}

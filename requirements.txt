@@ -22,3 +22,25 @@ pydantic-core==2.50.5
 starlette==1.10.0
 typing-extensions==4.16.0
 typing-inspection==0.4.5
+
+# Étape 2 (corpus de test) : lecture et écriture des fichiers Word, Excel et PDF.
+python-docx==1.2.0
+openpyxl==3.1.5
+pymupdf==2.2
+
+# Dépendances tirées par les paquets ci-dessus (versions fixées).
+# pymupdf-layout et pymupdf4llm sont des paquets vides exigés par PyMuPDF 2.x.
+# onnxruntime sert à l'analyse de mise en page de PyMuPDF (aucun modèle génératif, rien n'est envoyé).
+et-xmlfile==2.0.0
+flatbuffers==26.12.11
+lxml==6.2.1
+networkx==3.7
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.37.0
+psutil==7.2.2
+pymupdf-layout==2.2
+pymupdf4llm==2.2
+pyyaml==6.0.4
+tabulate==0.10.0

@@ -1,0 +1,154 @@
+{
+  "document": "B02_lettre_mission_de_la_tour.docx",
+  "dossier": "B - de La Tour",
+  "format": "docx",
+  "scanne": false,
+  "description": "Lettre de mission (Word) du couple de La Tour.",
+  "pieges": [
+    "particule en majuscules dans l'en-tête (« DE LA TOUR »)",
+    "prénom composé sans trait d'union (« Jean Pierre DE LA TOUR ») dans le pied de page",
+    "initiales (« J.-P. de La Tour »)",
+    "identifiant dérivé du nom dans les métadonnées (« jp.delatour », dernier auteur)",
+    "adresse sur plusieurs lignes",
+    "IBAN avec espaces"
+  ],
+  "total_passages_a_masquer": 17,
+  "a_masquer": [
+    {
+      "valeur": "DE LA TOUR",
+      "type": "CLIENT",
+      "personne": "F2",
+      "entite": "F2",
+      "passages": 1
+    },
+    {
+      "valeur": "M. et Mme de La Tour",
+      "type": "CLIENT",
+      "personne": "F2",
+      "entite": "F2",
+      "passages": 1
+    },
+    {
+      "valeur": "14 allée des Platanes",
+      "type": "ADRESSE",
+      "personne": "F2",
+      "entite": "F2-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "Arnaud",
+      "type": "ENFANT",
+      "personne": "P11",
+      "entite": "P11",
+      "passages": 1
+    },
+    {
+      "valeur": "J.-P. de La Tour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "Jean Pierre DE LA TOUR",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "Jean-Pierre de La Tour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "M. de La Tour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "Monsieur de La Tour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "jp.delatour",
+      "type": "CLIENT",
+      "personne": "P5",
+      "entite": "P5",
+      "passages": 1
+    },
+    {
+      "valeur": "0012 7745 213",
+      "type": "CONTRAT",
+      "personne": "P5",
+      "entite": "P5-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "FR76 9999 1004 5612 3456 7890 150",
+      "type": "IBAN",
+      "personne": "P5",
+      "entite": "P5-IBAN",
+      "passages": 1
+    },
+    {
+      "valeur": "Hélène de La Tour",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 2
+    },
+    {
+      "valeur": "Madame de La Tour",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 1
+    },
+    {
+      "valeur": "CA-88 0142 557",
+      "type": "CONTRAT",
+      "personne": "P6",
+      "entite": "P6-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "Rose",
+      "type": "ENFANT",
+      "personne": "P7",
+      "entite": "P7",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "Bordeaux",
+      "passages": 1
+    },
+    {
+      "valeur": "Cardif",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 2
+    },
+    {
+      "valeur": "Swiss Life",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "33000 BORDEAUX",
+      "passages": 1
+    }
+  ]
+}

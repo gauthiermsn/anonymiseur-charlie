@@ -67,6 +67,11 @@ Style (comme charliewealth.fr) : thème clair, fond #f7f8f9, cartes blanches bor
 - Test de fuite systématique : chaque valeur de la liste ne doit plus apparaître dans le texte extrait du fichier produit.
 - Test aller-retour : masquer → simuler une réponse d'IA → réinjecter → retrouver exactement les vraies valeurs.
 - Cas pièges à inclure : nom dans un tableau, nom en majuscules, nom seul (« Martin »), couple (« M. et Mme »), nom dans l'en-tête ou le pied de page, adresse sur deux lignes, IBAN avec espaces.
+- Autres cas pièges : noms qui sont des mots courants (Petit, Blanc, Rose, Lebon) ; prénom composé (Jean-Pierre) ; particule (de La Tour) ; « née Dupont » ; enfants du couple ; nom dans une adresse e-mail ; nom dans l'auteur du fichier Word (métadonnées) ; NIR et téléphone avec espaces, points ou +33.
+- Données fictives au bon format : IBAN, NIR et SIRET avec clés de contrôle valides ; téléphones dans les plages ARCEP réservées à la fiction (01 99 00 xx xx, 06 39 98 xx xx) ; e-mails en @example.com.
+- Faux positifs à prévoir (ne doivent PAS être masqués) : nom du cabinet, conseiller, assureurs, AMF, ORIAS, noms de fonds, villes, montants, âges, « Saint-Martin », « Martinique ».
+- Format des .json du corpus : pour chaque donnée, la valeur, le type et un identifiant de personne (les variantes d'une même personne doivent recevoir le même code) ; plus une liste « ne_pas_masquer ».
+- Le score compte chaque passage, pas seulement chaque valeur unique.
 
 ## Licence
 - Le projet est sous GNU AGPL-3.0 (fichier LICENSE), car PyMuPDF est sous AGPL-3.0. Le code source reste public sur GitHub.

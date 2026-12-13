@@ -1,0 +1,8 @@
+﻿id;civilite;nom;prenom;date_naissance;telephone;email;adresse;code_postal;ville;conseiller;derniere_maj
+1042;Mme;MARTIN;Camille;14/03/1972;06 39 98 12 34;camille.martin@example.com;12 rue des Lilas;69003;Lyon;Julien Marchand;12/11/2026
+1043;M.;MARTIN;Laurent;02/09/1970;06 39 98 56 78;l.martin@example.com;12 rue des Lilas;69003;Lyon;Julien Marchand;12/11/2026
+1077;M.;DE LA TOUR;Jean-Pierre;21/06/1958;+33 (0)6 39 98 23 45;jp.delatour@example.com;14 allée des Platanes;33000;Bordeaux;Julien Marchand;18/11/2026
+1078;Mme;DE LA TOUR;Hélène;03/10/1961;06 39 98 23 46;helene.delatour@example.com;14 allée des Platanes;33000;Bordeaux;Julien Marchand;18/11/2026
+1103;Mme;PETIT;Sophie;09/02/1981;06 39 98 34 56;sophie.petit@example.com;5 impasse des Mouettes;44000;Nantes;Julien Marchand;24/11/2026
+1104;M.;LEBON;Marc;17/05/1979;+33 6 39 98 34 57;marc.lebon@example.com;5 impasse des Mouettes;44000;Nantes;Julien Marchand;24/11/2026
+1120;M.;ROSE;Bernard;30/11/1947;01 99 00 23 45;bernard.rose@example.com;27 chemin des Vignes;31500;Toulouse;Julien Marchand;26/11/2026

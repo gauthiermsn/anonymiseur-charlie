@@ -1,0 +1,136 @@
+{
+  "document": "A04_rapport_adequation_martin.pdf",
+  "dossier": "A - Martin",
+  "format": "pdf",
+  "scanne": false,
+  "description": "Rapport d'adéquation (PDF texte) pour Camille Martin.",
+  "pieges": [
+    "noms de fonds et d'assureurs à garder",
+    "téléphone avec des points",
+    "âges, montants et pourcentages à garder",
+    "nom dans l'en-tête de chaque page",
+    "nom dans les métadonnées PDF (auteur)",
+    "« Saint-Martin-d'Hères » à garder"
+  ],
+  "total_passages_a_masquer": 10,
+  "a_masquer": [
+    {
+      "valeur": "Camille MARTIN",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "Camille Martin",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 2
+    },
+    {
+      "valeur": "MARTIN Camille",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "Madame Martin",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme Martin",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "AV-2019-004521",
+      "type": "CONTRAT",
+      "personne": "P1",
+      "entite": "P1-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "14/03/1972",
+      "type": "DATE_NAISSANCE",
+      "personne": "P1",
+      "entite": "P1-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "camille.martin@example.com",
+      "type": "EMAIL",
+      "personne": "P1",
+      "entite": "P1-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "06.39.98.12.34",
+      "type": "TEL",
+      "personne": "P1",
+      "entite": "P1-TEL",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "520 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "54 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "99 000 123",
+      "passages": 1
+    },
+    {
+      "valeur": "Carmignac Patrimoine",
+      "passages": 2
+    },
+    {
+      "valeur": "Comgest Monde",
+      "passages": 2
+    },
+    {
+      "valeur": "Generali",
+      "passages": 2
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 1
+    },
+    {
+      "valeur": "Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "ORIAS",
+      "passages": 1
+    },
+    {
+      "valeur": "SCPI Primopierre",
+      "passages": 1
+    },
+    {
+      "valeur": "Saint-Martin-d'Hères",
+      "passages": 1
+    },
+    {
+      "valeur": "pharmacienne",
+      "passages": 1
+    }
+  ],
+  "indifferent": []
+}

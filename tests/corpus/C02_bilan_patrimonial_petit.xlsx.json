@@ -1,0 +1,184 @@
+{
+  "document": "C02_bilan_patrimonial_petit.xlsx",
+  "dossier": "C - Petit",
+  "format": "xlsx",
+  "scanne": false,
+  "description": "Bilan patrimonial (Excel, 3 onglets) de Sophie Petit.",
+  "pieges": [
+    "nom dans le nom de l'onglet (« Synthèse PETIT »)",
+    "date de naissance stockée en date Excel",
+    "NIR collé",
+    "noms en majuscules dans des cellules (« PETIT / LEBON »)",
+    "prénoms seuls dans un tableau",
+    "nom dans les métadonnées du classeur (créateur, titre)",
+    "nom composé en majuscules (LEBON-PETIT)",
+    "SIRET collé"
+  ],
+  "total_passages_a_masquer": 28,
+  "a_masquer": [
+    {
+      "valeur": "Jules LEBON-PETIT",
+      "type": "ENFANT",
+      "personne": "P12",
+      "entite": "P12",
+      "passages": 1
+    },
+    {
+      "valeur": "Jules Lebon-Petit",
+      "type": "ENFANT",
+      "personne": "P12",
+      "entite": "P12",
+      "passages": 1
+    },
+    {
+      "valeur": "PETIT",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 3
+    },
+    {
+      "valeur": "Sophie",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 4
+    },
+    {
+      "valeur": "Sophie PETIT",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "Sophie Petit",
+      "type": "CLIENT",
+      "personne": "P8",
+      "entite": "P8",
+      "passages": 1
+    },
+    {
+      "valeur": "5 impasse des Mouettes",
+      "type": "ADRESSE",
+      "personne": "P8",
+      "entite": "P8-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "SP-2021-889034",
+      "type": "CONTRAT",
+      "personne": "P8",
+      "entite": "P8-AV",
+      "passages": 2
+    },
+    {
+      "valeur": "09/02/1981",
+      "type": "DATE_NAISSANCE",
+      "personne": "P8",
+      "entite": "P8-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "sophie.petit@example.com",
+      "type": "EMAIL",
+      "personne": "P8",
+      "entite": "P8-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "281024410903308",
+      "type": "NIR",
+      "personne": "P8",
+      "entite": "P8-NIR",
+      "passages": 1
+    },
+    {
+      "valeur": "PER-IND-77812",
+      "type": "CONTRAT",
+      "personne": "P8",
+      "entite": "P8-PER",
+      "passages": 2
+    },
+    {
+      "valeur": "81234567600025",
+      "type": "SIRET",
+      "personne": "P8",
+      "entite": "P8-SIRET",
+      "passages": 1
+    },
+    {
+      "valeur": "SAS Petit Créations",
+      "type": "ENTREPRISE",
+      "personne": "P8",
+      "entite": "P8-SOC",
+      "passages": 2
+    },
+    {
+      "valeur": "+33 6 39 98 34 56",
+      "type": "TEL",
+      "personne": "P8",
+      "entite": "P8-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "LEBON",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "Marc",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "Marc LEBON",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "Marc Lebon",
+      "type": "CONJOINT",
+      "personne": "P9",
+      "entite": "P9",
+      "passages": 1
+    },
+    {
+      "valeur": "17/05/1979",
+      "type": "DATE_NAISSANCE",
+      "personne": "P9",
+      "entite": "P9-DN",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "Julien Marchand",
+      "passages": 1
+    },
+    {
+      "valeur": "SCPI Primopierre",
+      "passages": 1
+    },
+    {
+      "valeur": "Spirica",
+      "passages": 1
+    },
+    {
+      "valeur": "Swiss Life",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "44000 Nantes",
+      "passages": 1
+    }
+  ]
+}

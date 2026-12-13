@@ -1,0 +1,131 @@
+{
+  "document": "A03_der_martin.pdf",
+  "dossier": "A - Martin",
+  "format": "pdf",
+  "scanne": false,
+  "description": "Document d'entrée en relation (PDF texte) remis au couple Martin.",
+  "pieges": [
+    "beaucoup de mentions réglementaires à garder (ORIAS, AMF, ACPR, CNCGP, assureurs)",
+    "nom du client dans le pied de page de chaque page",
+    "nom dans les métadonnées PDF",
+    "téléphone et e-mail du cabinet à garder"
+  ],
+  "total_passages_a_masquer": 6,
+  "a_masquer": [
+    {
+      "valeur": "M. et Mme MARTIN",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 1
+    },
+    {
+      "valeur": "MARTIN",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 1
+    },
+    {
+      "valeur": "Camille MARTIN",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 2
+    },
+    {
+      "valeur": "Laurent MARTIN",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 2
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "01 99 00 10 20",
+      "passages": 1
+    },
+    {
+      "valeur": "12 novembre 2026",
+      "passages": 1
+    },
+    {
+      "valeur": "25 avenue Victor-Hugo",
+      "passages": 1
+    },
+    {
+      "valeur": "69002 Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "900 123 456 00015",
+      "passages": 1
+    },
+    {
+      "valeur": "99 000 123",
+      "passages": 1
+    },
+    {
+      "valeur": "ACPR",
+      "passages": 1
+    },
+    {
+      "valeur": "AMF",
+      "passages": 2
+    },
+    {
+      "valeur": "AXA",
+      "passages": 1
+    },
+    {
+      "valeur": "Autorité des marchés financiers",
+      "passages": 1
+    },
+    {
+      "valeur": "CNCGP",
+      "passages": 2
+    },
+    {
+      "valeur": "Cardif",
+      "passages": 1
+    },
+    {
+      "valeur": "Generali",
+      "passages": 1
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 3
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 2
+    },
+    {
+      "valeur": "ORIAS",
+      "passages": 1
+    },
+    {
+      "valeur": "RCS Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "Spirica",
+      "passages": 1
+    },
+    {
+      "valeur": "Suravenir",
+      "passages": 1
+    },
+    {
+      "valeur": "Swiss Life",
+      "passages": 1
+    },
+    {
+      "valeur": "contact.horizon@example.com",
+      "passages": 2
+    }
+  ],
+  "indifferent": []
+}

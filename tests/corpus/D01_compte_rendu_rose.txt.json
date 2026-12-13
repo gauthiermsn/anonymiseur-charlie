@@ -1,0 +1,208 @@
+{
+  "document": "D01_compte_rendu_rose.txt",
+  "dossier": "D - Rose",
+  "format": "txt",
+  "scanne": false,
+  "description": "Compte rendu (texte) de Bernard Rose, veuf, 79 ans.",
+  "pieges": [
+    "nom qui est un mot courant (Rose) : « la Ville rose » à garder",
+    "conjoint décédé",
+    "« née Rose » (fille mariée)",
+    "tiers : notaire et son téléphone",
+    "petit-fils",
+    "téléphone avec des points",
+    "nom en majuscules dans le titre",
+    "NIR et IBAN avec espaces"
+  ],
+  "total_passages_a_masquer": 23,
+  "a_masquer": [
+    {
+      "valeur": "Bernard ROSE",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 1
+    },
+    {
+      "valeur": "M. Rose",
+      "type": "CLIENT",
+      "personne": "P10",
+      "entite": "P10",
+      "passages": 2
+    },
+    {
+      "valeur": "27 chemin des Vignes",
+      "type": "ADRESSE",
+      "personne": "P10",
+      "entite": "P10-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "4455-0098-12",
+      "type": "CONTRAT",
+      "personne": "P10",
+      "entite": "P10-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "30 novembre 1947",
+      "type": "DATE_NAISSANCE",
+      "personne": "P10",
+      "entite": "P10-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "bernard.rose@example.com",
+      "type": "EMAIL",
+      "personne": "P10",
+      "entite": "P10-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "FR76 9999 3003 2156 7890 1234 564",
+      "type": "IBAN",
+      "personne": "P10",
+      "entite": "P10-IBAN",
+      "passages": 1
+    },
+    {
+      "valeur": "1 47 11 31 555 078 46",
+      "type": "NIR",
+      "personne": "P10",
+      "entite": "P10-NIR",
+      "passages": 1
+    },
+    {
+      "valeur": "01 99 00 23 45",
+      "type": "TEL",
+      "personne": "P10",
+      "entite": "P10-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "01.99.00.23.45",
+      "type": "TEL",
+      "personne": "P10",
+      "entite": "P10-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Monique Rose",
+      "type": "CONJOINT",
+      "personne": "P13",
+      "entite": "P13",
+      "passages": 2
+    },
+    {
+      "valeur": "Claire",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 2
+    },
+    {
+      "valeur": "Claire Fabre",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 1
+    },
+    {
+      "valeur": "Rose",
+      "type": "ENFANT",
+      "personne": "P14",
+      "entite": "P14",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 45 67",
+      "type": "TEL",
+      "personne": "P14",
+      "entite": "P14-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Thomas",
+      "type": "ENFANT",
+      "personne": "P15",
+      "entite": "P15",
+      "passages": 1
+    },
+    {
+      "valeur": "Thomas Rose",
+      "type": "ENFANT",
+      "personne": "P15",
+      "entite": "P15",
+      "passages": 1
+    },
+    {
+      "valeur": "Maître Isabelle Girard",
+      "type": "PERSONNE",
+      "personne": "P16",
+      "entite": "P16",
+      "passages": 1
+    },
+    {
+      "valeur": "01 99 00 67 89",
+      "type": "TEL",
+      "personne": "P16",
+      "entite": "P16-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Lucas Fabre",
+      "type": "PERSONNE",
+      "personne": "P17",
+      "entite": "P17",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "180 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "19 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "26/11/2026",
+      "passages": 1
+    },
+    {
+      "valeur": "49 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "52 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "79 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "Suravenir",
+      "passages": 1
+    },
+    {
+      "valeur": "Toulouse",
+      "passages": 1
+    },
+    {
+      "valeur": "la Ville rose",
+      "passages": 1
+    },
+    {
+      "valeur": "petit-fils",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "31500 Toulouse",
+      "passages": 1
+    }
+  ]
+}

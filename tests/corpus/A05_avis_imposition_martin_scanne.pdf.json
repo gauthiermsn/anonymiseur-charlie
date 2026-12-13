@@ -1,0 +1,85 @@
+{
+  "document": "A05_avis_imposition_martin_scanne.pdf",
+  "dossier": "A - Martin",
+  "format": "pdf",
+  "scanne": true,
+  "description": "Avis d'imposition FICTIF, scanné (PDF image, sans texte) : nécessite l'OCR.",
+  "pieges": [
+    "PDF scanné : aucun texte, il faut l'OCR",
+    "noms inversés en majuscules (« MARTIN Camille »)",
+    "adresse en majuscules",
+    "numéros fiscaux et référence de l'avis",
+    "montants à garder"
+  ],
+  "total_passages_a_masquer": 8,
+  "a_masquer": [
+    {
+      "valeur": "M. et Mme MARTIN",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 1
+    },
+    {
+      "valeur": "12 RUE DES LILAS",
+      "type": "ADRESSE",
+      "personne": "F1",
+      "entite": "F1-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "Résidence Les Tilleuls - Bât. B",
+      "type": "ADRESSE",
+      "personne": "F1",
+      "entite": "F1-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "26 69 A123456 78",
+      "type": "NUM_FISCAL",
+      "personne": "F1",
+      "entite": "F1-AVIS",
+      "passages": 1
+    },
+    {
+      "valeur": "MARTIN Camille",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "31 23 456 789 012",
+      "type": "NUM_FISCAL",
+      "personne": "P1",
+      "entite": "P1-FISC",
+      "passages": 1
+    },
+    {
+      "valeur": "MARTIN Laurent",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 1
+    },
+    {
+      "valeur": "21 98 765 432 109",
+      "type": "NUM_FISCAL",
+      "personne": "P2",
+      "entite": "P2-FISC",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "98 450 €",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "69003 LYON",
+      "passages": 1
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "document": "A01_compte_rendu_martin.docx",
+  "dossier": "A - Martin",
+  "format": "docx",
+  "scanne": false,
+  "description": "Compte rendu de rendez-vous (Word) du couple Martin.",
+  "pieges": [
+    "nom coupé en plusieurs « runs » Word",
+    "nom dans un tableau",
+    "nom en majuscules",
+    "nom seul (« Martin », « MARTIN »)",
+    "couple « M. et Mme »",
+    "« née Dupont »",
+    "enfants du couple",
+    "nom dans l'en-tête et le pied de page",
+    "nom dans l'auteur du fichier (métadonnées)",
+    "téléphone en +33",
+    "IBAN avec espaces",
+    "« Saint-Martin-d'Hères » et « Martinique » à garder",
+    "« avenue Victor-Hugo » (cabinet) à garder alors que Hugo est un enfant"
+  ],
+  "total_passages_a_masquer": 36,
+  "a_masquer": [
+    {
+      "valeur": "M. et Mme MARTIN",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 3
+    },
+    {
+      "valeur": "M. et Mme Martin",
+      "type": "CLIENT",
+      "personne": "F1",
+      "entite": "F1",
+      "passages": 1
+    },
+    {
+      "valeur": "12 rue des Lilas",
+      "type": "ADRESSE",
+      "personne": "F1",
+      "entite": "F1-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "Résidence Les Tilleuls - Bât. B",
+      "type": "ADRESSE",
+      "personne": "F1",
+      "entite": "F1-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "CT 0045 2217 88",
+      "type": "CONTRAT",
+      "personne": "F1",
+      "entite": "F1-CT",
+      "passages": 1
+    },
+    {
+      "valeur": "FR76 9999 0001 2345 6789 0123 485",
+      "type": "IBAN",
+      "personne": "F1",
+      "entite": "F1-IBAN",
+      "passages": 1
+    },
+    {
+      "valeur": "01 99 00 34 56",
+      "type": "TEL",
+      "personne": "F1",
+      "entite": "F1-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Camille MARTIN",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 4
+    },
+    {
+      "valeur": "Dupont",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "Madame Martin",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1
+    },
+    {
+      "valeur": "AV-2019-004521",
+      "type": "CONTRAT",
+      "personne": "P1",
+      "entite": "P1-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "14 mars 1972",
+      "type": "DATE_NAISSANCE",
+      "personne": "P1",
+      "entite": "P1-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "camille.martin@example.com",
+      "type": "EMAIL",
+      "personne": "P1",
+      "entite": "P1-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 12 34",
+      "type": "TEL",
+      "personne": "P1",
+      "entite": "P1-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Laurent",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 2
+    },
+    {
+      "valeur": "Laurent MARTIN",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 2
+    },
+    {
+      "valeur": "Laurent Martin",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 2
+    },
+    {
+      "valeur": "Monsieur Martin",
+      "type": "CONJOINT",
+      "personne": "P2",
+      "entite": "P2",
+      "passages": 1
+    },
+    {
+      "valeur": "2 septembre 1970",
+      "type": "DATE_NAISSANCE",
+      "personne": "P2",
+      "entite": "P2-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "l.martin@example.com",
+      "type": "EMAIL",
+      "personne": "P2",
+      "entite": "P2-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "PER-2023-117830",
+      "type": "CONTRAT",
+      "personne": "P2",
+      "entite": "P2-PER",
+      "passages": 1
+    },
+    {
+      "valeur": "+33 6 39 98 56 78",
+      "type": "TEL",
+      "personne": "P2",
+      "entite": "P2-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Léa",
+      "type": "ENFANT",
+      "personne": "P3",
+      "entite": "P3",
+      "passages": 2
+    },
+    {
+      "valeur": "Léa Martin",
+      "type": "ENFANT",
+      "personne": "P3",
+      "entite": "P3",
+      "passages": 1
+    },
+    {
+      "valeur": "Hugo",
+      "type": "ENFANT",
+      "personne": "P4",
+      "entite": "P4",
+      "passages": 2
+    },
+    {
+      "valeur": "Hugo Martin",
+      "type": "ENFANT",
+      "personne": "P4",
+      "entite": "P4",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "10 décembre 2026",
+      "passages": 1
+    },
+    {
+      "valeur": "12 novembre 2026",
+      "passages": 1
+    },
+    {
+      "valeur": "120 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "18 ans",
+      "passages": 2
+    },
+    {
+      "valeur": "22 ans",
+      "passages": 2
+    },
+    {
+      "valeur": "25 avenue Victor-Hugo",
+      "passages": 1
+    },
+    {
+      "valeur": "250 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "520 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "54 ans",
+      "passages": 2
+    },
+    {
+      "valeur": "56 ans",
+      "passages": 2
+    },
+    {
+      "valeur": "69002 Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "Carmignac Patrimoine",
+      "passages": 1
+    },
+    {
+      "valeur": "Generali",
+      "passages": 1
+    },
+    {
+      "valeur": "HORIZON PATRIMOINE CONSEIL",
+      "passages": 1
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 3
+    },
+    {
+      "valeur": "Lyon",
+      "passages": 1
+    },
+    {
+      "valeur": "Martinique",
+      "passages": 1
+    },
+    {
+      "valeur": "Saint-Martin-d'Hères",
+      "passages": 1
+    },
+    {
+      "valeur": "Swiss Life",
+      "passages": 1
+    },
+    {
+      "valeur": "Villeurbanne",
+      "passages": 1
+    },
+    {
+      "valeur": "pharmacienne",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "69003 Lyon",
+      "passages": 1
+    }
+  ]
+}
