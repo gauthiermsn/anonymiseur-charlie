@@ -110,6 +110,7 @@ class Registre:
       (code postal + ville juste après une adresse).
     mots_sensibles : noms et prénoms (minuscules, sans accents) dont chaque passage
       doit être couvert par une forme listée : le générateur s'arrête sinon.
+    difficiles : forme -> explication, pour les cas difficiles (faute de frappe...).
     """
 
     def __init__(self, nom: str):
@@ -118,16 +119,19 @@ class Registre:
         self.ne_pas_masquer: set[str] = set()
         self.indifferent: set[str] = set()
         self.mots_sensibles: set[str] = set()
+        self.difficiles: dict[str, str] = {}
 
-    def masquer(self, type_: str, personne: str, entite: str, *formes: str):
+    def masquer(self, type_: str, personne: str, entite: str, *formes: str, difficile: str = ""):
         for forme in formes:
             ancien = self.a_masquer.get(forme)
             if ancien and ancien != (type_, personne, entite):
                 raise ValueError(f"{self.nom} : « {forme} » déjà enregistrée autrement")
             self.a_masquer[forme] = (type_, personne, entite)
+            if difficile:
+                self.difficiles[forme] = difficile
 
-    def personne(self, type_: str, pid: str, *formes: str):
-        self.masquer(type_, pid, pid, *formes)
+    def personne(self, type_: str, pid: str, *formes: str, difficile: str = ""):
+        self.masquer(type_, pid, pid, *formes, difficile=difficile)
 
     def garder(self, *formes: str):
         self.ne_pas_masquer.update(formes)
@@ -147,6 +151,7 @@ class Registre:
             r.ne_pas_masquer |= source.ne_pas_masquer
             r.indifferent |= source.indifferent
             r.mots_sensibles |= source.mots_sensibles
+            r.difficiles |= {f: d for f, d in source.difficiles.items() if f not in exclure}
         return r
 
 
@@ -170,7 +175,7 @@ COMMUN.garder(
     "Generali", "AXA", "Swiss Life", "Spirica", "Suravenir", "Cardif",
     "Carmignac Patrimoine", "Comgest Monde", "SCPI Primopierre",
     "Lyon", "Bordeaux", "Nantes", "Toulouse", "Lille", "Villeurbanne",
-    "Saint-Émilion", "Chamonix",
+    "Saint-Émilion", "Chamonix", "Rennes", "Brest",
 )
 
 
@@ -208,10 +213,14 @@ A.masquer("CONTRAT", "F1", "F1-CT", "CT 0045 2217 88")
 A.masquer("NUM_FISCAL", "P1", "P1-FISC", "31 23 456 789 012")
 A.masquer("NUM_FISCAL", "P2", "P2-FISC", "21 98 765 432 109")
 A.masquer("NUM_FISCAL", "F1", "F1-AVIS", "26 69 A123456 78")
+A.personne("CLIENT", "P1", "Martn", difficile="faute de frappe pour « Martin » : une recherche exacte ne la trouve pas")
+A.masquer("ENTREPRISE", "F1", "F1-SCI", "SCI Martin Famille")
+SIREN_SCI = siren("79345612")
+A.masquer("SIRET", "F1", "F1-SIREN-SCI", siren_espaces(SIREN_SCI))
 A.garder("Saint-Martin-d'Hères", "Martinique", "54 ans", "56 ans", "22 ans", "18 ans",
          "12 novembre 2026", "10 décembre 2026", "120 000 €", "520 000 €", "250 000 €",
          "98 450 €", "pharmacienne")
-A.sensibles("martin", "camille", "laurent", "dupont", "lea", "hugo")
+A.sensibles("martin", "martn", "camille", "laurent", "dupont", "lea", "hugo")
 
 
 # ---------------------------------------------------------------------------
@@ -222,7 +231,7 @@ B = Registre("B - de La Tour")
 B.personne("CLIENT", "P5", "Jean-Pierre de La Tour", "Jean Pierre DE LA TOUR", "J.-P. de La Tour",
            "M. de La Tour", "Monsieur de La Tour", "Jean-Pierre", "jp.delatour")
 B.personne("CONJOINT", "P6", "Hélène de La Tour", "Mme de La Tour", "Madame de La Tour",
-           "Hélène", "Blanc")
+           "Hélène", "HELENE", "DE LA TOUR HELENE", "Blanc")
 B.personne("CLIENT", "F2", "M. et Mme de La Tour", "de La Tour", "DE LA TOUR")
 B.personne("ENFANT", "P7", "Rose de La Tour", "Rose")
 B.personne("ENFANT", "P11", "Arnaud de La Tour", "Arnaud")
@@ -256,6 +265,7 @@ C.personne("CLIENT", "P8", "Sophie PETIT", "Sophie Petit", "Mme Petit", "Madame 
 C.personne("CONJOINT", "P9", "Marc Lebon", "Marc LEBON", "M. Lebon", "LEBON", "Marc")
 C.personne("ENFANT", "P12", "Jules Lebon-Petit", "Jules LEBON-PETIT", "Jules")
 C.masquer("ENTREPRISE", "P8", "P8-SOC", "SAS Petit Créations", "Petit Créations")
+C.masquer("ENTREPRISE", "P9", "P9-SOC", "Holding Lebon")
 SIREN_SOC = siren("81234567")
 SIRET_SOC = siret(SIREN_SOC, "0002")
 SIRET_HOLDING = siret(siren("85298765"), "0001")
@@ -312,6 +322,37 @@ D.garder("la Ville rose", "petit-fils", "79 ans", "52 ans", "49 ans", "19 ans",
          "180 000 €", "26/11/2026")
 D.sensibles("rose", "bernard", "monique", "claire", "fabre", "thomas", "girard", "isabelle", "lucas")
 
+# ---------------------------------------------------------------------------
+# Dossier E : couple Lefèvre (Rennes) : accents et numéros de contrat
+# ---------------------------------------------------------------------------
+
+E = Registre("E - Lefèvre")
+E.personne("CLIENT", "P18", "Nathalie Lefèvre", "Mme Nathalie Lefèvre", "Madame Lefevre",
+           "Mme LEFÈVRE Nathalie", "LEFEVRE NATHALIE", "Nathalie")
+E.personne("CONJOINT", "P19", "Olivier LEFEVRE", "Olivier Lefèvre", "M. Lefèvre", "Olivier")
+E.personne("CLIENT", "F5", "M. et Mme LEFÈVRE", "LEFÈVRE", "LEFEVRE", "Lefevre", "Lefèvre")
+E.personne("ENFANT", "P20", "Inès Lefèvre", "INES LEFEVRE", "Inès")
+E.masquer("ENTREPRISE", "P19", "P19-SOC", "SARL Lefèvre Menuiserie", "SARL LEFEVRE MENUISERIE")
+SIRET_E = siret(siren("49876543"), "0018")
+E.masquer("SIRET", "P19", "P19-SIRET", siret_espaces(SIRET_E))
+E.masquer("EMAIL", "P18", "P18-EMAIL", "nathalie.lefevre@example.com")
+E.masquer("TEL", "P18", "P18-TEL", "06 39 98 67 89", "+33 6 39 98 67 89")
+E.masquer("ADRESSE", "F5", "F5-ADR", "9 rue de la Monnaie", "9 RUE DE LA MONNAIE")
+E.tolerer("35000 Rennes", "35000 RENNES", "35000")
+IBAN_E = iban_fr("99994", "00654", "34567890123")
+E.masquer("IBAN", "F5", "F5-IBAN", par_quatre(IBAN_E))
+E.masquer("DATE_NAISSANCE", "P18", "P18-DN", "3 mars 1968", "03/03/1968")
+E.masquer("DATE_NAISSANCE", "P19", "P19-DN", "21/11/1966")
+E.masquer("CONTRAT", "P18", "P18-AV", "2019 445 871 06", "201944587106")
+E.masquer("CONTRAT", "P19", "P19-AV", "GV-55 018 472")
+E.masquer("CONTRAT", "P18", "P18-PER", "PER 7781 2290")
+E.masquer("CONTRAT", "P19", "P19-CT", "00045 87120 33")
+E.masquer("CONTRAT", "P18", "P18-PEA", "00045 87121 34")
+E.masquer("CONTRAT", "F5", "F5-CPT", "77001 00078 901")
+E.garder("58 ans", "60 ans", "25 ans", "2 décembre 2026", "15 janvier 2027", "64 000 €",
+         "48 000 €", "30/11/2026")
+E.sensibles("lefevre", "nathalie", "olivier", "ines")
+
 # Export CRM : plusieurs dossiers dans un même fichier. « Rose » n'a pas le même
 # sens dans B (prénom) et D (nom) : la forme est exclue, et absente du fichier.
 X = A.fusion("X - Export CRM", B, C, D, exclure=("Rose",))
@@ -332,7 +373,8 @@ def doc_a01():
                 "enfants du couple", "nom dans l'en-tête et le pied de page",
                 "nom dans l'auteur du fichier (métadonnées)", "téléphone en +33",
                 "IBAN avec espaces", "« Saint-Martin-d'Hères » et « Martinique » à garder",
-                "« avenue Victor-Hugo » (cabinet) à garder alors que Hugo est un enfant"],
+                "« avenue Victor-Hugo » (cabinet) à garder alors que Hugo est un enfant",
+                "société au nom du client (« SCI Martin Famille »)"],
         entete=f"{CABINET.upper()} - Dossier M. et Mme MARTIN - Confidentiel",
         pied=f"Compte rendu de rendez-vous - Camille MARTIN - {MENTION_FICTIF}",
         meta=dict(author="Laurent Martin", title="Compte rendu - M. et Mme MARTIN",
@@ -361,8 +403,9 @@ def doc_a01():
             ("p", "E-mails : camille.martin@example.com et l.martin@example.com."),
             ("h2", "3. Patrimoine"),
             ("p", "Résidence principale à Lyon estimée à 520 000 €, sans crédit en cours. "
-                  "Un appartement locatif à Saint-Martin-d'Hères, estimé à 180 000 €, "
-                  "rapporte 7 800 € de loyers par an."),
+                  "Un appartement locatif à Saint-Martin-d'Hères, détenu par la SCI Martin Famille "
+                  f"(SIREN {siren_espaces(SIREN_SCI)}), estimé à 180 000 €, rapporte 7 800 € de "
+                  "loyers par an."),
             ("p", "Placements : assurance vie Generali (contrat n° AV-2019-004521) pour 120 000 €, "
                   "investie sur le fonds euros et sur Carmignac Patrimoine ; PER de Laurent ouvert "
                   "chez Swiss Life (n° PER-2023-117830) pour 35 000 € ; compte-titres "
@@ -536,7 +579,7 @@ def doc_a06():
         description="Notes brutes prises pendant le rendez-vous (texte), sans mise en forme.",
         pieges=["tout en minuscules (« camille martin », « mme martin », « léa »)",
                 "téléphones avec points et sans espaces", "NIR avec des points", "NIR collé",
-                "IBAN sans espaces"],
+                "IBAN sans espaces", "faute de frappe dans le nom (« Mme Martn »)"],
         entete=None, pied=None, meta={},
         blocs=[
             ("lignes", [
@@ -553,6 +596,7 @@ def doc_a06():
                 "- laurent inquiet pour sa retraite (56 ans)",
                 "- appart Saint-Martin-d'Hères : locataire en place, ok",
                 "- rappeler mme martin avant le 30/11 pour le PER",
+                "- envoyer le DER signé à Mme Martn",
             ]),
         ],
     )
@@ -640,7 +684,8 @@ def doc_b03():
         description="Rapport d'adéquation (PDF texte) du couple de La Tour.",
         pieges=["particule dans l'en-tête et les métadonnées PDF", "prénoms seuls dans une clause "
                 "bénéficiaire (« Rose et Arnaud »)", "dates de naissance jj/mm/aaaa",
-                "noms de fonds et d'assureurs à garder"],
+                "noms de fonds et d'assureurs à garder",
+                "prénom en majuscules sans accent (« DE LA TOUR HELENE », style bancaire)"],
         entete="Rapport d'adéquation - M. et Mme de La Tour",
         pied=f"{CABINET} - {MENTION_FICTIF}",
         meta=dict(author=CONSEILLER, title="Rapport DE LA TOUR", subject="Transmission"),
@@ -659,7 +704,7 @@ def doc_b03():
                        "Arbitrage partiel vers Comgest Monde pour 50 000 €."]),
             ("table", [["Contrat", "Titulaire", "Action"],
                        ["Swiss Life 0012 7745 213", "Jean-Pierre de La Tour", "Clause à modifier"],
-                       ["Cardif CA-88 0142 557", "Hélène de La Tour", "Conserver"]]),
+                       ["Cardif CA-88 0142 557", "DE LA TOUR HELENE", "Conserver"]]),
             ("p", f"Conseiller : {CONSEILLER}. Contact du client : jp.delatour@example.com."),
         ],
     )
@@ -674,7 +719,7 @@ def doc_c01():
                 "nom composé de l'enfant (Lebon-Petit)", "partenaire de PACS au nom différent",
                 "nom de société contenant le nom (SAS Petit Créations)", "SIRET (Luhn) avec espaces",
                 "nom dans l'en-tête et les métadonnées (commentaires)", "deux IBAN",
-                "NIR avec espaces"],
+                "NIR avec espaces", "société au nom du conjoint (« Holding Lebon »)"],
         entete="Sophie PETIT - SAS Petit Créations - Compte rendu confidentiel",
         pied=f"{CABINET} - {MENTION_FICTIF}",
         meta=dict(author=CONSEILLER, title="CR Sophie PETIT", comments="Client : Sophie Petit"),
@@ -693,6 +738,8 @@ def doc_c01():
                        ["SL Holding", siret_espaces(SIRET_HOLDING), "100 %"]]),
             ("p", "Rémunération : 85 000 € par an plus des dividendes. Trésorerie excédentaire de "
                   "300 000 € dans la société."),
+            ("p", "De son côté, Marc Lebon détient la Holding Lebon, qui possède un local commercial "
+                  "loué à une librairie."),
             ("h2", "Propositions"),
             ("liste", ["bon de capitalisation Spirica pour la trésorerie de la société ;",
                        "PER individuel (n° PER-IND-77812) ;",
@@ -827,6 +874,70 @@ def doc_d03():
                        ["Claire", "Fille", "50 %"],
                        ["Thomas", "Fils", "50 %"]]),
             ("p", "Contact : 01 99 00 23 45 - bernard.rose@example.com"),
+        ],
+    )
+
+
+def doc_e01():
+    return dict(
+        nom="E01_compte_rendu_lefevre.docx", registre=E,
+        description="Compte rendu (Word) du couple Lefèvre : accents et numéros de contrat.",
+        pieges=["accents : Lefèvre, LEFÈVRE, LEFEVRE, Lefevre", "accent manquant dans le titre du fichier",
+                "date de naissance écrite (« née le 3 mars 1968 »)",
+                "numéros de contrat et de compte sans préfixe (assurance vie, PER, compte-titres, PEA)",
+                "numéros dans un tableau", "société au nom du client (« SARL Lefèvre Menuiserie »)",
+                "« M. et Mme LEFÈVRE » dans l'en-tête et dans un tableau", "enfant (Inès)"],
+        entete="Dossier M. et Mme LEFÈVRE - Compte rendu confidentiel",
+        pied=f"{CABINET} - {MENTION_FICTIF}",
+        meta=dict(author=CONSEILLER, title="CR Lefevre decembre 2026"),
+        blocs=[
+            ("h1", "Compte rendu de rendez-vous du 2 décembre 2026"),
+            ("h2", "Situation"),
+            ("p", "Mme Nathalie Lefèvre, née le 3 mars 1968 (58 ans), cadre de santé à Rennes, et son "
+                  "mari Olivier LEFEVRE, né le 21/11/1966 (60 ans), artisan menuisier. Le couple a une "
+                  "fille, Inès Lefèvre (25 ans), installée à Brest."),
+            ("p", "Madame Lefevre (sa banque écrit le nom sans accent) souhaite faire le point sur "
+                  "l'ensemble de ses contrats avant la retraite d'Olivier."),
+            ("p", f"Olivier dirige la SARL Lefèvre Menuiserie (SIRET {siret_espaces(SIRET_E)}), "
+                  "qu'il envisage de céder dans cinq ans."),
+            ("h2", "Contrats et comptes"),
+            ("table", [["Produit", "Établissement", "Numéro", "Titulaire", "Valeur"],
+                       ["Assurance vie", "AXA", "2019 445 871 06", "Nathalie", "64 000 €"],
+                       ["Assurance vie", "Generali", "GV-55 018 472", "Olivier", "38 500 €"],
+                       ["PER individuel", "Suravenir", "PER 7781 2290", "Nathalie", "21 000 €"],
+                       ["Compte-titres", "Banque fictive", "00045 87120 33", "Olivier", "17 300 €"],
+                       ["PEA", "Banque fictive", "00045 87121 34", "Nathalie", "48 000 €"],
+                       ["Compte courant", "Banque fictive", "77001 00078 901", "M. et Mme LEFÈVRE",
+                        "5 200 €"]]),
+            ("h2", "Coordonnées"),
+            ("p", "9 rue de la Monnaie, 35000 Rennes - 06 39 98 67 89 - nathalie.lefevre@example.com"),
+            ("p", "Prochain rendez-vous : 15 janvier 2027."),
+        ],
+    )
+
+
+def doc_e02():
+    return dict(
+        nom="E02_releve_situation_lefevre.pdf", registre=E,
+        description="Relevé de situation (PDF texte) de Nathalie Lefèvre, au style bancaire.",
+        pieges=["nom et prénom en majuscules sans accent (« LEFEVRE NATHALIE »)",
+                "date de naissance au format jj/mm/aaaa (« née le 03/03/1968 »)",
+                "numéro de contrat avec et sans espaces", "adresse en majuscules",
+                "société au nom du client en majuscules sans accent", "IBAN avec espaces"],
+        entete="Relevé de situation au 30/11/2026 - LEFEVRE NATHALIE",
+        pied=MENTION_FICTIF,
+        meta=dict(author="Banque fictive", title="Releve LEFEVRE", subject="Situation au 30/11/2026"),
+        blocs=[
+            ("h1", "Relevé de situation"),
+            ("lignes", ["Mme LEFÈVRE Nathalie", "9 RUE DE LA MONNAIE", "35000 RENNES"]),
+            ("p", "Titulaire : Mme Nathalie Lefèvre, née le 03/03/1968."),
+            ("table", [["Contrat", "Numéro", "Valeur au 30/11/2026"],
+                       ["Assurance vie AXA", "2019 445 871 06", "64 000 €"],
+                       ["PER Suravenir", "PER 7781 2290", "21 000 €"],
+                       ["PEA", "00045 87121 34", "48 000 €"]]),
+            ("p", "Référence interne du contrat d'assurance vie : 201944587106."),
+            ("p", f"Compte de versement : IBAN {par_quatre(IBAN_E)}, titulaire M. et Mme LEFÈVRE."),
+            ("p", "Employeur du conjoint : SARL LEFEVRE MENUISERIE. Contact : +33 6 39 98 67 89."),
         ],
     )
 
@@ -1030,6 +1141,7 @@ def ecrire_xlsx(chemin: Path):
                   ("Assurance vie SP-2021-889034", "Sophie", 150000),
                   ("PER PER-IND-77812", "Sophie", 45000),
                   ("Livret A", "Marc", 22950),
+                  ("Parts de la Holding Lebon", "Marc", 120000),
                   ("SCPI Primopierre", "Sophie", 30000)]:
         actifs.append(ligne)
 
@@ -1053,7 +1165,8 @@ def doc_c02():
         pieges=["nom dans le nom de l'onglet (« Synthèse PETIT »)", "date de naissance stockée en date Excel",
                 "NIR collé", "noms en majuscules dans des cellules (« PETIT / LEBON »)",
                 "prénoms seuls dans un tableau", "nom dans les métadonnées du classeur (créateur, titre)",
-                "nom composé en majuscules (LEBON-PETIT)", "SIRET collé"],
+                "nom composé en majuscules (LEBON-PETIT)", "SIRET collé",
+                "société au nom du conjoint (« Holding Lebon »)"],
         blocs=[],
     )
 
@@ -1088,6 +1201,7 @@ DOCUMENTS = [doc_a01, doc_a02, doc_a03, doc_a04, doc_a05, doc_a06,
              doc_b01, doc_b02, doc_b03,
              doc_c01, doc_c02, doc_c03,
              doc_d01, doc_d02, doc_d03,
+             doc_e01, doc_e02,
              doc_x01]
 
 
@@ -1113,7 +1227,8 @@ def verite_terrain(doc: dict, texte: str) -> dict:
         raise SystemExit(f"{doc['nom']} : variante de nom non listée :\n  " + "\n  ".join(oublis))
 
     a_masquer = [
-        dict(valeur=forme, type=t, personne=p, entite=e, passages=comptes[forme])
+        dict(valeur=forme, type=t, personne=p, entite=e, passages=comptes[forme],
+             **({"difficile": registre.difficiles[forme]} if forme in registre.difficiles else {}))
         for forme, (t, p, e) in sorted(registre.a_masquer.items(), key=lambda kv: (kv[1][2], kv[0]))
         if comptes[forme]
     ]
@@ -1166,7 +1281,9 @@ Chaque document a un fichier `<document>.json` :
   - `entite` : les formes qui ont la même entité doivent recevoir **le même code**
     (« Camille MARTIN », « Madame Martin » et « Dupont » : entité P1) ;
   - `passages` : nombre de passages dans le texte du fichier (corps, tableaux, en-têtes,
-    pieds de page, onglets, métadonnées).
+    pieds de page, onglets, métadonnées) ;
+  - `difficile` (facultatif) : la raison pour laquelle cette forme est un cas difficile
+    (par exemple une faute de frappe, « Martn »). Le score l'affiche à part.
 - `ne_pas_masquer` : formes qui doivent rester visibles, avec leur nombre de passages.
 - `indifferent` : formes que l'outil peut masquer ou non sans pénalité (code postal et
   ville juste après une adresse masquée).

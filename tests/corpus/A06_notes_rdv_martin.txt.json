@@ -9,9 +9,10 @@
     "téléphones avec points et sans espaces",
     "NIR avec des points",
     "NIR collé",
-    "IBAN sans espaces"
+    "IBAN sans espaces",
+    "faute de frappe dans le nom (« Mme Martn »)"
   ],
-  "total_passages_a_masquer": 16,
+  "total_passages_a_masquer": 17,
   "a_masquer": [
     {
       "valeur": "FR7699990001234567890123485",
@@ -19,6 +20,14 @@
       "personne": "F1",
       "entite": "F1-IBAN",
       "passages": 1
+    },
+    {
+      "valeur": "Martn",
+      "type": "CLIENT",
+      "personne": "P1",
+      "entite": "P1",
+      "passages": 1,
+      "difficile": "faute de frappe pour « Martin » : une recherche exacte ne la trouve pas"
     },
     {
       "valeur": "camille",

@@ -12,9 +12,10 @@
     "prénoms seuls dans un tableau",
     "nom dans les métadonnées du classeur (créateur, titre)",
     "nom composé en majuscules (LEBON-PETIT)",
-    "SIRET collé"
+    "SIRET collé",
+    "société au nom du conjoint (« Holding Lebon »)"
   ],
-  "total_passages_a_masquer": 28,
+  "total_passages_a_masquer": 30,
   "a_masquer": [
     {
       "valeur": "Jules LEBON-PETIT",
@@ -133,7 +134,7 @@
       "type": "CONJOINT",
       "personne": "P9",
       "entite": "P9",
-      "passages": 1
+      "passages": 2
     },
     {
       "valeur": "Marc LEBON",
@@ -154,6 +155,13 @@
       "type": "DATE_NAISSANCE",
       "personne": "P9",
       "entite": "P9-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "Holding Lebon",
+      "type": "ENTREPRISE",
+      "personne": "P9",
+      "entite": "P9-SOC",
       "passages": 1
     }
   ],

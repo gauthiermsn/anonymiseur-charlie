@@ -1,0 +1,144 @@
+{
+  "document": "E02_releve_situation_lefevre.pdf",
+  "dossier": "E - Lefèvre",
+  "format": "pdf",
+  "scanne": false,
+  "description": "Relevé de situation (PDF texte) de Nathalie Lefèvre, au style bancaire.",
+  "pieges": [
+    "nom et prénom en majuscules sans accent (« LEFEVRE NATHALIE »)",
+    "date de naissance au format jj/mm/aaaa (« née le 03/03/1968 »)",
+    "numéro de contrat avec et sans espaces",
+    "adresse en majuscules",
+    "société au nom du client en majuscules sans accent",
+    "IBAN avec espaces"
+  ],
+  "total_passages_a_masquer": 14,
+  "a_masquer": [
+    {
+      "valeur": "LEFEVRE",
+      "type": "CLIENT",
+      "personne": "F5",
+      "entite": "F5",
+      "passages": 1
+    },
+    {
+      "valeur": "M. et Mme LEFÈVRE",
+      "type": "CLIENT",
+      "personne": "F5",
+      "entite": "F5",
+      "passages": 1
+    },
+    {
+      "valeur": "9 RUE DE LA MONNAIE",
+      "type": "ADRESSE",
+      "personne": "F5",
+      "entite": "F5-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "FR76 9999 4006 5434 5678 9012 396",
+      "type": "IBAN",
+      "personne": "F5",
+      "entite": "F5-IBAN",
+      "passages": 1
+    },
+    {
+      "valeur": "LEFEVRE NATHALIE",
+      "type": "CLIENT",
+      "personne": "P18",
+      "entite": "P18",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme LEFÈVRE Nathalie",
+      "type": "CLIENT",
+      "personne": "P18",
+      "entite": "P18",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme Nathalie Lefèvre",
+      "type": "CLIENT",
+      "personne": "P18",
+      "entite": "P18",
+      "passages": 1
+    },
+    {
+      "valeur": "2019 445 871 06",
+      "type": "CONTRAT",
+      "personne": "P18",
+      "entite": "P18-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "201944587106",
+      "type": "CONTRAT",
+      "personne": "P18",
+      "entite": "P18-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "03/03/1968",
+      "type": "DATE_NAISSANCE",
+      "personne": "P18",
+      "entite": "P18-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "00045 87121 34",
+      "type": "CONTRAT",
+      "personne": "P18",
+      "entite": "P18-PEA",
+      "passages": 1
+    },
+    {
+      "valeur": "PER 7781 2290",
+      "type": "CONTRAT",
+      "personne": "P18",
+      "entite": "P18-PER",
+      "passages": 1
+    },
+    {
+      "valeur": "+33 6 39 98 67 89",
+      "type": "TEL",
+      "personne": "P18",
+      "entite": "P18-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "SARL LEFEVRE MENUISERIE",
+      "type": "ENTREPRISE",
+      "personne": "P19",
+      "entite": "P19-SOC",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "30/11/2026",
+      "passages": 3
+    },
+    {
+      "valeur": "48 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "64 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "AXA",
+      "passages": 1
+    },
+    {
+      "valeur": "Suravenir",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "35000 RENNES",
+      "passages": 1
+    }
+  ]
+}

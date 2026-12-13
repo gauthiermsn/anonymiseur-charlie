@@ -13,9 +13,10 @@
     "SIRET (Luhn) avec espaces",
     "nom dans l'en-tête et les métadonnées (commentaires)",
     "deux IBAN",
-    "NIR avec espaces"
+    "NIR avec espaces",
+    "société au nom du conjoint (« Holding Lebon »)"
   ],
-  "total_passages_a_masquer": 26,
+  "total_passages_a_masquer": 28,
   "a_masquer": [
     {
       "valeur": "Jules Lebon-Petit",
@@ -155,7 +156,14 @@
       "type": "CONJOINT",
       "personne": "P9",
       "entite": "P9",
-      "passages": 2
+      "passages": 3
+    },
+    {
+      "valeur": "Holding Lebon",
+      "type": "ENTREPRISE",
+      "personne": "P9",
+      "entite": "P9-SOC",
+      "passages": 1
     }
   ],
   "ne_pas_masquer": [

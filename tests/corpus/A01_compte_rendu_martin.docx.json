@@ -17,9 +17,10 @@
     "téléphone en +33",
     "IBAN avec espaces",
     "« Saint-Martin-d'Hères » et « Martinique » à garder",
-    "« avenue Victor-Hugo » (cabinet) à garder alors que Hugo est un enfant"
+    "« avenue Victor-Hugo » (cabinet) à garder alors que Hugo est un enfant",
+    "société au nom du client (« SCI Martin Famille »)"
   ],
-  "total_passages_a_masquer": 36,
+  "total_passages_a_masquer": 38,
   "a_masquer": [
     {
       "valeur": "M. et Mme MARTIN",
@@ -61,6 +62,20 @@
       "type": "IBAN",
       "personne": "F1",
       "entite": "F1-IBAN",
+      "passages": 1
+    },
+    {
+      "valeur": "SCI Martin Famille",
+      "type": "ENTREPRISE",
+      "personne": "F1",
+      "entite": "F1-SCI",
+      "passages": 1
+    },
+    {
+      "valeur": "793 456 120",
+      "type": "SIRET",
+      "personne": "F1",
+      "entite": "F1-SIREN-SCI",
       "passages": 1
     },
     {

@@ -1,0 +1,231 @@
+{
+  "document": "E01_compte_rendu_lefevre.docx",
+  "dossier": "E - Lefèvre",
+  "format": "docx",
+  "scanne": false,
+  "description": "Compte rendu (Word) du couple Lefèvre : accents et numéros de contrat.",
+  "pieges": [
+    "accents : Lefèvre, LEFÈVRE, LEFEVRE, Lefevre",
+    "accent manquant dans le titre du fichier",
+    "date de naissance écrite (« née le 3 mars 1968 »)",
+    "numéros de contrat et de compte sans préfixe (assurance vie, PER, compte-titres, PEA)",
+    "numéros dans un tableau",
+    "société au nom du client (« SARL Lefèvre Menuiserie »)",
+    "« M. et Mme LEFÈVRE » dans l'en-tête et dans un tableau",
+    "enfant (Inès)"
+  ],
+  "total_passages_a_masquer": 27,
+  "a_masquer": [
+    {
+      "valeur": "Lefevre",
+      "type": "CLIENT",
+      "personne": "F5",
+      "entite": "F5",
+      "passages": 1
+    },
+    {
+      "valeur": "M. et Mme LEFÈVRE",
+      "type": "CLIENT",
+      "personne": "F5",
+      "entite": "F5",
+      "passages": 2
+    },
+    {
+      "valeur": "9 rue de la Monnaie",
+      "type": "ADRESSE",
+      "personne": "F5",
+      "entite": "F5-ADR",
+      "passages": 1
+    },
+    {
+      "valeur": "77001 00078 901",
+      "type": "CONTRAT",
+      "personne": "F5",
+      "entite": "F5-CPT",
+      "passages": 1
+    },
+    {
+      "valeur": "Madame Lefevre",
+      "type": "CLIENT",
+      "personne": "P18",
+      "entite": "P18",
+      "passages": 1
+    },
+    {
+      "valeur": "Mme Nathalie Lefèvre",
+      "type": "CLIENT",
+      "personne": "P18",
+      "entite": "P18",
+      "passages": 1
+    },
+    {
+      "valeur": "Nathalie",
+      "type": "CLIENT",
+      "personne": "P18",
+      "entite": "P18",
+      "passages": 3
+    },
+    {
+      "valeur": "2019 445 871 06",
+      "type": "CONTRAT",
+      "personne": "P18",
+      "entite": "P18-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "3 mars 1968",
+      "type": "DATE_NAISSANCE",
+      "personne": "P18",
+      "entite": "P18-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "nathalie.lefevre@example.com",
+      "type": "EMAIL",
+      "personne": "P18",
+      "entite": "P18-EMAIL",
+      "passages": 1
+    },
+    {
+      "valeur": "00045 87121 34",
+      "type": "CONTRAT",
+      "personne": "P18",
+      "entite": "P18-PEA",
+      "passages": 1
+    },
+    {
+      "valeur": "PER 7781 2290",
+      "type": "CONTRAT",
+      "personne": "P18",
+      "entite": "P18-PER",
+      "passages": 1
+    },
+    {
+      "valeur": "06 39 98 67 89",
+      "type": "TEL",
+      "personne": "P18",
+      "entite": "P18-TEL",
+      "passages": 1
+    },
+    {
+      "valeur": "Olivier",
+      "type": "CONJOINT",
+      "personne": "P19",
+      "entite": "P19",
+      "passages": 4
+    },
+    {
+      "valeur": "Olivier LEFEVRE",
+      "type": "CONJOINT",
+      "personne": "P19",
+      "entite": "P19",
+      "passages": 1
+    },
+    {
+      "valeur": "GV-55 018 472",
+      "type": "CONTRAT",
+      "personne": "P19",
+      "entite": "P19-AV",
+      "passages": 1
+    },
+    {
+      "valeur": "00045 87120 33",
+      "type": "CONTRAT",
+      "personne": "P19",
+      "entite": "P19-CT",
+      "passages": 1
+    },
+    {
+      "valeur": "21/11/1966",
+      "type": "DATE_NAISSANCE",
+      "personne": "P19",
+      "entite": "P19-DN",
+      "passages": 1
+    },
+    {
+      "valeur": "498 765 437 00187",
+      "type": "SIRET",
+      "personne": "P19",
+      "entite": "P19-SIRET",
+      "passages": 1
+    },
+    {
+      "valeur": "SARL Lefèvre Menuiserie",
+      "type": "ENTREPRISE",
+      "personne": "P19",
+      "entite": "P19-SOC",
+      "passages": 1
+    },
+    {
+      "valeur": "Inès Lefèvre",
+      "type": "ENFANT",
+      "personne": "P20",
+      "entite": "P20",
+      "passages": 1
+    }
+  ],
+  "ne_pas_masquer": [
+    {
+      "valeur": "15 janvier 2027",
+      "passages": 1
+    },
+    {
+      "valeur": "2 décembre 2026",
+      "passages": 1
+    },
+    {
+      "valeur": "25 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "48 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "58 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "60 ans",
+      "passages": 1
+    },
+    {
+      "valeur": "64 000 €",
+      "passages": 1
+    },
+    {
+      "valeur": "AXA",
+      "passages": 1
+    },
+    {
+      "valeur": "Brest",
+      "passages": 1
+    },
+    {
+      "valeur": "Generali",
+      "passages": 1
+    },
+    {
+      "valeur": "Horizon Patrimoine Conseil",
+      "passages": 1
+    },
+    {
+      "valeur": "Julien Marchand",
+      "passages": 1
+    },
+    {
+      "valeur": "Rennes",
+      "passages": 1
+    },
+    {
+      "valeur": "Suravenir",
+      "passages": 1
+    }
+  ],
+  "indifferent": [
+    {
+      "valeur": "35000 Rennes",
+      "passages": 1
+    }
+  ]
+}

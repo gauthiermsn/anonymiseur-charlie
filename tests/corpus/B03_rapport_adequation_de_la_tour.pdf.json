@@ -8,7 +8,8 @@
     "particule dans l'en-tête et les métadonnées PDF",
     "prénoms seuls dans une clause bénéficiaire (« Rose et Arnaud »)",
     "dates de naissance jj/mm/aaaa",
-    "noms de fonds et d'assureurs à garder"
+    "noms de fonds et d'assureurs à garder",
+    "prénom en majuscules sans accent (« DE LA TOUR HELENE », style bancaire)"
   ],
   "total_passages_a_masquer": 15,
   "a_masquer": [
@@ -62,11 +63,18 @@
       "passages": 1
     },
     {
+      "valeur": "DE LA TOUR HELENE",
+      "type": "CONJOINT",
+      "personne": "P6",
+      "entite": "P6",
+      "passages": 1
+    },
+    {
       "valeur": "Hélène de La Tour",
       "type": "CONJOINT",
       "personne": "P6",
       "entite": "P6",
-      "passages": 2
+      "passages": 1
     },
     {
       "valeur": "Mme de La Tour",
