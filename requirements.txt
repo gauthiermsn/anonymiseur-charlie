@@ -1,5 +1,5 @@
 # Dépendances de l'Anonymiseur Charlie, versions fixées pour Python 3.12 (Windows).
-# Installation : .venv\Scripts\python -m pip install -r requirements.txt
+# Installation : uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 #
 # Étape 1 (squelette) : serveur web local et pages HTML.
 fastapi==0.167.0
@@ -35,7 +35,7 @@ et-xmlfile==2.0.0
 flatbuffers==26.12.11
 lxml==6.2.1
 networkx==3.7
-numpy==2.5.5
+numpy==2.4.6  # presidio-analyzer exige numpy < 2.5 (étape 3)
 onnxruntime==1.32.0
 packaging==26.4
 protobuf==7.37.0
@@ -44,3 +44,53 @@ pymupdf-layout==2.2
 pymupdf4llm==2.2
 pyyaml==6.0.4
 tabulate==0.10.0
+
+# Étape 3 (moteur de détection) : Presidio, spaCy et le modèle français, rapidfuzz.
+presidio-analyzer==2.2.366
+spacy==3.8.21
+rapidfuzz==3.14.7
+# Modèle français de spaCy (licence LGPL-LR), installé dans le projet une fois pour toutes.
+# Le moteur le charge depuis le projet et ne télécharge jamais rien pendant le traitement.
+fr_core_news_md @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_md-3.8.0/fr_core_news_md-3.8.0-py3-none-any.whl
+
+# Dépendances tirées par les paquets ci-dessus (versions fixées).
+# tldextract (tiré par Presidio) peut aller chercher une liste de domaines sur internet :
+# il n'est jamais appelé, car le détecteur d'e-mail de Presidio n'est pas chargé (app/moteur/nlp.py).
+# requests, urllib3, httpx2, httpcore2, certifi, smart-open, cloudpathlib : tirés par spaCy et
+# tldextract pour leurs téléchargements, jamais utilisés par le moteur.
+blis==1.3.4
+catalogue==2.0.10
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cloudpathlib==0.26.0
+colorama==0.4.6
+confection==1.3.4
+cymem==2.0.16
+filelock==4.6.1
+httpcore2==2.18.1
+httpx2==2.18.1
+markdown-it-py==4.3.0
+mdurl==0.1.2
+murmurhash==1.0.16
+phonenumbers==9.0.45
+preshed==3.0.13
+pygments==2.21.0
+regex==2026.12.10
+requests==2.34.2
+requests-file==3.0.1
+rich==15.0.0
+setuptools==84.2.1
+shellingham==1.5.4
+smart-open==10.0.4
+spacy-legacy==3.0.12
+spacy-loggers==1.0.5
+srsly==2.5.6
+thinc==10.0.0
+tldextract==5.4.0
+tqdm==4.70.1
+truststore==0.10.5
+typer==0.29.3
+urllib3==2.8.1
+wasabi==1.1.3
+weasel==1.1.0
+wrapt==2.5.2

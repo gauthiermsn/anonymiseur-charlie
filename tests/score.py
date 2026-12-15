@@ -6,6 +6,9 @@ Lancer depuis la racine du projet :
 Options :
     --document A01 C02   ne traiter que ces documents (début du nom)
     --comparer           comparer au rapport précédent (ou --comparer <fichier.json>)
+    --controle           utiliser les documents de contrôle (tests/controle/) au lieu du corpus.
+                         Ces documents ne servent jamais à régler le moteur : on ne les lance
+                         qu'en fin d'étape, pour vérifier qu'il marche sur des documents inconnus.
 
 Pour chaque document, le moteur produit un fichier masqué. On relit le texte de ce
 fichier et on le compare à la vérité terrain (<document>.json) :
@@ -38,6 +41,7 @@ from tests.extraction import extraire_zones, nombre_de_pages
 from tests.passages import TYPES_NUMEROS, cle_souple, compter_souple, normaliser, plier
 
 DOSSIER_CORPUS = Path(__file__).parent / "corpus"
+DOSSIER_CONTROLE = Path(__file__).parent / "controle"
 DOSSIER_RAPPORTS = Path(__file__).parent / "rapports"
 SECONDES_PAR_PAGE = 0.5  # 5 secondes pour 10 pages de texte
 CODE = re.compile(r"\[[A-Z][A-Z_]*_\d+\]")
@@ -296,7 +300,8 @@ def tableau(lignes: list[list[str]], entete: list[str], a_gauche: int = 1) -> li
 
 def lignes_resume(rapport: dict) -> list[str]:
     resultats, total = rapport["documents"], rapport["total"]
-    sortie = [f"Score du moteur « {rapport['moteur']} » — {rapport['date']}", ""]
+    serie = " (documents de contrôle)" if rapport.get("corpus") == "controle" else ""
+    sortie = [f"Score du moteur « {rapport['moteur']} »{serie} — {rapport['date']}", ""]
 
     lignes = []
     for r in resultats:
@@ -378,10 +383,12 @@ def lignes_comparaison(actuel: dict, ancien: dict, nom_ancien: str) -> list[str]
     return sortie
 
 
-def rapport_precedent(chemin: str | None) -> Path | None:
+def rapport_precedent(chemin: str | None, controle: bool) -> Path | None:
+    """Le dernier rapport de la même série (corpus ou contrôle)."""
     if chemin:
         return Path(chemin)
-    rapports = sorted(DOSSIER_RAPPORTS.glob("score_*.json"))
+    rapports = sorted(r for r in DOSSIER_RAPPORTS.glob("score_*.json")
+                      if r.stem.endswith("_controle") == controle)
     return rapports[-1] if rapports else None
 
 
@@ -393,13 +400,22 @@ def main():
                          help="ne traiter que les documents dont le nom commence ainsi")
     parseur.add_argument("--comparer", nargs="?", const="", default=None,
                          help="comparer au rapport précédent, ou au rapport indiqué")
+    parseur.add_argument("--controle", action="store_true",
+                         help="documents de contrôle (tests/controle/) au lieu du corpus")
     args = parseur.parse_args()
 
-    precedent = rapport_precedent(args.comparer) if args.comparer is not None else None
+    dossier = DOSSIER_CONTROLE if args.controle else DOSSIER_CORPUS
+    documents = sorted(dossier.glob("*.json"))
+    if not documents:
+        print(f"Aucun document dans {dossier.relative_to(dossier.parent.parent)} "
+              "(il faut le document et son .json).")
+        return
+    precedent = (rapport_precedent(args.comparer, args.controle)
+                 if args.comparer is not None else None)
 
     resultats = []
     with tempfile.TemporaryDirectory() as sortie:
-        for chemin_json in sorted(DOSSIER_CORPUS.glob("*.json")):
+        for chemin_json in documents:
             chemin = chemin_json.with_suffix("")
             if args.document and not chemin.name.startswith(tuple(args.document)):
                 continue
@@ -407,7 +423,8 @@ def main():
             resultats.append(scorer_document(chemin, verite, MOTEURS[args.moteur], Path(sortie)))
 
     maintenant = datetime.now()
-    rapport = dict(moteur=args.moteur, date=maintenant.strftime("%Y-%m-%d %H:%M:%S"),
+    rapport = dict(moteur=args.moteur, corpus="controle" if args.controle else "corpus",
+                   date=maintenant.strftime("%Y-%m-%d %H:%M:%S"),
                    documents=resultats, total=totaliser(resultats))
     sortie = lignes_resume(rapport)
     if precedent:
@@ -417,7 +434,8 @@ def main():
         sortie += ["", "Comparaison : aucun rapport précédent."]
 
     DOSSIER_RAPPORTS.mkdir(exist_ok=True)
-    base = DOSSIER_RAPPORTS / f"score_{maintenant:%Y-%m-%d_%H%M%S}_{args.moteur}"
+    base = DOSSIER_RAPPORTS / (f"score_{maintenant:%Y-%m-%d_%H%M%S}_{args.moteur}"
+                               + ("_controle" if args.controle else ""))
     base.with_suffix(".json").write_text(
         json.dumps(rapport, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     base.with_suffix(".md").write_text(

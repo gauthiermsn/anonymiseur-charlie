@@ -32,17 +32,43 @@ Chaque composant ajouté au projet doit être inscrit ici, avec le texte de sa l
 | flatbuffers | Apache-2.0 | 2 |
 | packaging | Apache-2.0 ou BSD-2-Clause | 2 |
 | pyyaml, tabulate | MIT | 2 |
+| presidio-analyzer (Microsoft Presidio) | MIT | 3 |
+| spaCy, thinc, spacy-legacy, spacy-loggers, srsly, confection, catalogue, cymem, preshed, murmurhash, wasabi, weasel | MIT | 3 |
+| blis | BSD-3-Clause | 3 |
+| rapidfuzz | MIT | 3 |
+| phonenumbers | Apache-2.0 | 3 |
+| regex | Apache-2.0 et CNRI-Python | 3 |
+| tldextract (tiré par Presidio, jamais appelé) | BSD-3-Clause | 3 |
+| requests, requests-file | Apache-2.0 | 3 |
+| urllib3, charset-normalizer, truststore, filelock, smart-open, cloudpathlib, typer, rich, markdown-it-py, mdurl, setuptools | MIT | 3 |
+| httpx2, httpcore2 | BSD-3-Clause | 3 |
+| certifi | MPL-2.0 | 3 |
+| tqdm | MPL-2.0 et MIT | 3 |
+| colorama | BSD-3-Clause | 3 |
+| pygments, wrapt | BSD-2-Clause | 3 |
+| shellingham | ISC | 3 |
+
+## Modèle de langue
+
+| Composant | Version | Licence | Texte | Usage |
+|---|---|---|---|---|
+| fr_core_news_md (modèle français de spaCy, Explosion) | 3.8.0 | LGPL-LR | `fr_core_news_md-LGPL-LR.txt` | Repérer les noms de personnes |
+
+Embarqué **sans modification**, avec le texte de sa licence. La LGPL-LR autorise la
+distribution d'une copie non modifiée si le texte de la licence l'accompagne ; l'utilisation
+du modèle par un programme n'est pas restreinte, et ce que produit le programme n'est pas
+couvert par elle. Sources du modèle et leurs licences (`fr_core_news_md-sources.md`) :
+UD French Sequoia v2.8 (LGPL-LR ; Candito, Seddah, Perrier, Guillaume), WikiNER
+(CC BY 4.0 ; Nothman, Ringland, Radford, Murphy, Curran), spaCy lookups data (MIT),
+vecteurs fastText d'Explosion (CC0).
 
 ## Prévus (à compléter quand ils seront ajoutés)
 
 | Composant | Licence | Remarque |
 |---|---|---|
-| fr_core_news_md (spaCy) | LGPL-LR | Embarqué sans modification ; fournir sa licence avec le .exe |
-| spaCy | MIT | |
-| Microsoft Presidio (analyzer, anonymizer, image-redactor) | MIT | |
+| Microsoft Presidio (anonymizer, image-redactor) | MIT | |
 | Tesseract OCR | Apache-2.0 | Embarqué dans le .exe |
 | pytesseract | Apache-2.0 | |
-| rapidfuzz | MIT | |
 | keyring | MIT | |
 | cryptography | Apache-2.0 ou BSD | |
 | PyInstaller | GPL-2.0 avec exception (le .exe produit n'est pas concerné) | Outil de construction |
