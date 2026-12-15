@@ -88,7 +88,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .statut-local { font-size: 12px; color: var(--secondaire); display: flex; align-items: center; gap: 8px; }
 .statut-local::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--vert); }
 
-.contenu { width: 100%; max-width: 1000px; margin: 0 auto; padding: 44px 24px 64px; }
+/* Même largeur pour les 4 écrans : 1440 px au plus, marges de 32 à 48 px selon l'écran. */
+.contenu { width: 100%; max-width: 1440px; margin: 0 auto; padding: 44px clamp(32px, 3.5vw, 48px) 64px; }
 
 /* ---------- En-tête de page ---------- */
 
@@ -105,6 +106,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 .pile { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* Écran Anonymiser : documents et tableau à gauche (60 %), aperçu à droite (40 %),
+   qui reste visible quand on fait défiler la page (sous la barre du haut de 52 px). */
+.grille-anonymiser { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.pile-collante {
+  position: sticky; top: 72px;
+  max-height: calc(100vh - 92px); overflow-y: auto;
+}
 
 .carte {
   background: var(--carte);
@@ -252,6 +261,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Petits écrans : une seule colonne */
 @media (max-width: 860px) {
-  .grille { grid-template-columns: 1fr; }
+  .grille, .grille-anonymiser { grid-template-columns: 1fr; }
+  .pile-collante { position: static; max-height: none; overflow: visible; }
+  .contenu { padding: 32px 20px 48px; }
   .titre-page { font-size: 32px; }
 }
