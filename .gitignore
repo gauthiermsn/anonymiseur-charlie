@@ -224,3 +224,6 @@ __marimo__/
 
 # Anonymiseur Charlie : données locales (tables de correspondance, documents)
 donnees/
+
+# Rapports du script de score (tests/score.py)
+tests/rapports/

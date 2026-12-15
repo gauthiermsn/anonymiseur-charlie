@@ -83,12 +83,13 @@ Style (comme charliewealth.fr) : thème clair, fond #f7f8f9, cartes blanches bor
 1. Squelette : serveur + 4 écrans HTML/CSS fidèles à la maquette, données fictives en dur.
 2. Corpus de test fictif + script de score (avant le moteur).
 3. Moteur de détection : Presidio + spaCy français + reconnaisseurs français + liste blanche + propagation des variantes.
-4. Masquage texte, Word et Excel + contrôle anti-fuite.
-5. Masquage PDF texte (redaction réelle) puis PDF scanné (OCR).
+4. Masquage texte, Word et Excel + contrôle anti-fuite. À ajouter alors au script de score : le contrôle des codes cohérents (les formes d'une même `entite` du .json reçoivent le même code, et deux entités différentes des codes différents). Ajouter aussi le vrai moteur à `MOTEURS` dans tests/score.py.
+5. Masquage PDF texte (redaction réelle) puis PDF scanné (OCR). À ajouter alors au script de score : l'OCR du fichier produit (le scan A05 est « non mesurable » d'ici là).
 6. Table de correspondance chiffrée + Mes dossiers + suppression automatique.
 7. Réinjection (Word, PDF, texte) + codes inconnus.
 8. Écrans branchés : relecture, aperçu, contrôles, réglages, journal.
 9. .exe avec Tesseract et le modèle inclus, GitHub Actions, mise en ligne.
 
 ## Où on en est
-Étape 1 faite : serveur FastAPI (127.0.0.1:8765, lancé par `python -m app`) et 4 écrans fidèles à la maquette, données fictives dans app/donnees_demo.py. Licence passée en AGPL-3.0. Prochaine étape : l'étape 2 (corpus de test + script de score).
+Étape 1 faite : serveur FastAPI (127.0.0.1:8765, lancé par `python -m app`) et 4 écrans fidèles à la maquette, données fictives dans app/donnees_demo.py. Licence passée en AGPL-3.0.
+Étape 2 faite : corpus fictif (18 fichiers, tests/corpus/, fabriqué par `python -m tests.generer_corpus`) et script de score (`python -m tests.score --moteur temoin|simule [--comparer] [--document A01]`, rapports dans tests/rapports/, ignoré par git). Détection des fuites tolérante (majuscules, accents, séparateurs des numéros ; mot entier, trait d'union compris). Repères : témoin 0 % (351 passages), simulé 100 % sur les fichiers texte. Prochaine étape : l'étape 3 (moteur de détection).

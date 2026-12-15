@@ -5,6 +5,10 @@ les en-têtes, les pieds de page, les noms des onglets Excel et les métadonnée
 du fichier (auteur, titre...). Ce module sert au générateur du corpus, puis au
 script de score et au contrôle anti-fuite.
 
+`extraire_zones` découpe ce texte par endroit (« tableau 1, ligne 3 », « en-tête »,
+« métadonnées (auteur) »...) : le score s'en sert pour dire où un passage a été oublié.
+`extraire_texte` recolle les zones : c'est le texte utilisé pour compter les passages.
+
 Un PDF scanné n'a pas de texte : il faudra l'OCR (étape 5).
 """
 
@@ -17,56 +21,72 @@ from docx import Document
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
-PROPRIETES_WORD = (
-    "author", "title", "subject", "keywords", "comments",
-    "last_modified_by", "category", "content_status", "identifier",
-)
-PROPRIETES_EXCEL = (
-    "creator", "title", "subject", "description", "keywords",
-    "lastModifiedBy", "category", "identifier",
-)
+# Propriétés du fichier lues, avec leur nom en français pour le rapport.
+PROPRIETES_WORD = {
+    "author": "auteur", "title": "titre", "subject": "sujet", "keywords": "mots-clés",
+    "comments": "commentaires", "last_modified_by": "dernier auteur",
+    "category": "catégorie", "content_status": "statut", "identifier": "identifiant",
+}
+PROPRIETES_EXCEL = {
+    "creator": "créateur", "title": "titre", "subject": "sujet", "description": "description",
+    "keywords": "mots-clés", "lastModifiedBy": "dernier auteur", "category": "catégorie",
+    "identifier": "identifiant",
+}
+PROPRIETES_PDF = {
+    "author": "auteur", "title": "titre", "subject": "sujet", "keywords": "mots-clés",
+    "creator": "créateur",
+}
+
+# Une zone : (endroit, texte). Le texte d'un fichier = les textes des zones, joints par « \n ».
+Zone = tuple[str, str]
 
 
-def _texte_tableau_word(tableau: Table) -> list[str]:
-    lignes = []
-    for rang in tableau.rows:
+def _zones_tableau_word(tableau: Table, nom: str) -> list[Zone]:
+    zones = []
+    for i, rang in enumerate(tableau.rows, start=1):
         vues, cellules = set(), []
         for cellule in rang.cells:
             if id(cellule._tc) in vues:  # cellule fusionnée : une seule fois
                 continue
             vues.add(id(cellule._tc))
             cellules.append(cellule.text)
-        lignes.append(" | ".join(cellules))
-    return lignes
+        zones.append((f"{nom}, ligne {i}", " | ".join(cellules)))
+    return zones
 
 
-def _texte_bloc_word(conteneur) -> list[str]:
+def _zones_bloc_word(conteneur, partie: str, compteur: list[int]) -> list[Zone]:
     """Paragraphes et tableaux d'un corps, d'un en-tête ou d'un pied de page, dans l'ordre."""
-    lignes = []
+    zones = []
     for element in conteneur.iter_inner_content():
         if isinstance(element, Paragraph):
-            lignes.append(element.text)
+            zones.append((partie, element.text))
         elif isinstance(element, Table):
-            lignes.extend(_texte_tableau_word(element))
-    return lignes
+            compteur[0] += 1
+            nom = f"tableau {compteur[0]}" if partie == "corps" else f"{partie}, tableau"
+            zones.extend(_zones_tableau_word(element, nom))
+    return zones
 
 
-def texte_word(chemin: Path) -> str:
+def zones_word(chemin: Path) -> list[Zone]:
     doc = Document(chemin)
-    lignes = _texte_bloc_word(doc)
-    for section in doc.sections:
-        for partie in (
-            section.header, section.first_page_header, section.even_page_header,
-            section.footer, section.first_page_footer, section.even_page_footer,
+    compteur = [0]
+    zones = _zones_bloc_word(doc, "corps", compteur)
+    for s, section in enumerate(doc.sections, start=1):
+        suffixe = f" (section {s})" if len(doc.sections) > 1 else ""
+        for partie, nom in (
+            (section.header, "en-tête"), (section.first_page_header, "en-tête de 1re page"),
+            (section.even_page_header, "en-tête des pages paires"),
+            (section.footer, "pied de page"), (section.first_page_footer, "pied de 1re page"),
+            (section.even_page_footer, "pied des pages paires"),
         ):
             if not partie.is_linked_to_previous:
-                lignes.extend(_texte_bloc_word(partie))
+                zones.extend(_zones_bloc_word(partie, nom + suffixe, compteur))
     proprietes = doc.core_properties
-    for nom in PROPRIETES_WORD:
+    for nom, francais in PROPRIETES_WORD.items():
         valeur = getattr(proprietes, nom, None)
         if valeur:
-            lignes.append(str(valeur))
-    return "\n".join(lignes)
+            zones.append((f"métadonnées ({francais})", str(valeur)))
+    return zones
 
 
 def _valeur_cellule(valeur) -> str:
@@ -77,48 +97,64 @@ def _valeur_cellule(valeur) -> str:
     return str(valeur)
 
 
-def texte_excel(chemin: Path) -> str:
+def zones_excel(chemin: Path) -> list[Zone]:
     classeur = openpyxl.load_workbook(chemin, data_only=True)
-    lignes = []
+    zones = []
     for feuille in classeur.worksheets:
-        lignes.append(feuille.title)
-        for rang in feuille.iter_rows(values_only=True):
+        zones.append((f"nom de l'onglet « {feuille.title} »", feuille.title))
+        for i, rang in enumerate(feuille.iter_rows(values_only=True), start=1):
             cellules = [_valeur_cellule(v) for v in rang]
             if any(cellules):
-                lignes.append(" | ".join(cellules))
-    for nom in PROPRIETES_EXCEL:
+                zones.append((f"onglet « {feuille.title} », ligne {i}", " | ".join(cellules)))
+    for nom, francais in PROPRIETES_EXCEL.items():
         valeur = getattr(classeur.properties, nom, None)
         if valeur:
-            lignes.append(str(valeur))
-    return "\n".join(lignes)
+            zones.append((f"métadonnées ({francais})", str(valeur)))
+    return zones
 
 
-def texte_pdf(chemin: Path) -> str:
+def zones_pdf(chemin: Path) -> list[Zone]:
     with fitz.open(chemin) as pdf:
         # Ligatures défaites : « ﬁ » devient « fi », sinon « ﬁls » ne correspond pas à « fils ».
         options = fitz.TEXTFLAGS_TEXT & ~fitz.TEXT_PRESERVE_LIGATURES
-        lignes = [page.get_text("text", flags=options) for page in pdf]
-        for nom in ("author", "title", "subject", "keywords", "creator"):
+        zones = [(f"page {i}", page.get_text("text", flags=options))
+                 for i, page in enumerate(pdf, start=1)]
+        for nom, francais in PROPRIETES_PDF.items():
             valeur = (pdf.metadata or {}).get(nom)
             if valeur:
-                lignes.append(valeur)
-    return "\n".join(lignes)
+                zones.append((f"métadonnées ({francais})", valeur))
+    return zones
 
 
-def texte_brut(chemin: Path) -> str:
-    return chemin.read_text(encoding="utf-8-sig")
+def zones_brut(chemin: Path) -> list[Zone]:
+    texte = chemin.read_text(encoding="utf-8-sig")
+    return [(f"ligne {i}", ligne) for i, ligne in enumerate(texte.split("\n"), start=1)]
+
+
+def extraire_zones(chemin: str | Path) -> list[Zone]:
+    """Renvoie le texte lisible d'un fichier du corpus, découpé par endroit."""
+    chemin = Path(chemin)
+    extension = chemin.suffix.lower()
+    if extension == ".docx":
+        return zones_word(chemin)
+    if extension == ".xlsx":
+        return zones_excel(chemin)
+    if extension == ".pdf":
+        return zones_pdf(chemin)
+    if extension in (".txt", ".md", ".csv"):
+        return zones_brut(chemin)
+    raise ValueError(f"Format non pris en charge : {chemin.name}")
 
 
 def extraire_texte(chemin: str | Path) -> str:
     """Renvoie tout le texte lisible d'un fichier du corpus."""
+    return "\n".join(texte for _, texte in extraire_zones(chemin))
+
+
+def nombre_de_pages(chemin: str | Path, texte: str) -> int:
+    """Pages réelles d'un PDF ; ailleurs, une page pour 3 000 caractères (au moins une)."""
     chemin = Path(chemin)
-    extension = chemin.suffix.lower()
-    if extension == ".docx":
-        return texte_word(chemin)
-    if extension == ".xlsx":
-        return texte_excel(chemin)
-    if extension == ".pdf":
-        return texte_pdf(chemin)
-    if extension in (".txt", ".md", ".csv"):
-        return texte_brut(chemin)
-    raise ValueError(f"Format non pris en charge : {chemin.name}")
+    if chemin.suffix.lower() == ".pdf":
+        with fitz.open(chemin) as pdf:
+            return pdf.page_count
+    return max(1, -(-len(texte) // 3000))
