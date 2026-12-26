@@ -57,7 +57,7 @@ DEMO = {
             {"nom": "Montants", "actif": False},
             {"nom": "Employeurs", "actif": False},
         ],
-        "jamais_masques": ["Thomas Patrimoine", "Thomas HIGADÈRE", "Generali", "Spirica", "AMF", "ORIAS"],
+        "jamais_masques": ["Exemple Patrimoine", "Jean EXEMPLE", "Generali", "Spirica", "AMF", "ORIAS"],
         "ocr": True,
         "bloquer_fuite": True,
         "duree_jours": 30,

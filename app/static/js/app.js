@@ -41,6 +41,7 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("ecranReinjecter", () => ({
     infos: demo.reinjecter,
     collerTexte: false,
+    dossierConfirme: false, // jamais de choix silencieux : le CGP confirme le dossier
     texteColle: "",
     creer() {
       alert("Démonstration (étape 1) : la réinjection réelle arrivera à l'étape 7.");

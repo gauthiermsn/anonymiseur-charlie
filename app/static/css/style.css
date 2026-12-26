@@ -109,6 +109,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fil-etapes .en-cours { color: var(--texte); font-weight: 500; }
 .fil-etapes .en-cours .numero { background: var(--vert); border-color: var(--vert); color: #fff; }
 .fil-etapes .fleche { color: var(--discret); }
+.bouton-principal:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ---------- Grille et cartes ---------- */
 
@@ -225,7 +226,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- Tableau « Ce qui sera masqué » ---------- */
 
-.tableau-defilant { max-height: 360px; overflow: auto; margin: 0 -4px; }
+/* Pas de hauteur limitée : le CGP doit voir toutes les lignes à valider sans faire défiler. */
+.tableau-defilant { overflow-x: auto; margin: 0 -4px; }
 .tableau { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tableau th {
   text-align: left; font-weight: 400; font-size: 12px; color: var(--secondaire);

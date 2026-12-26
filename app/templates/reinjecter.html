@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block contenu %}
 <div x-data="ecranReinjecter">
+  <ol class="fil-etapes" aria-label="Les 3 étapes">
+    <li><span class="numero">1</span>Masquez</li>
+    <li class="fleche" aria-hidden="true">→</li>
+    <li><span class="numero">2</span>Donnez à votre IA</li>
+    <li class="fleche" aria-hidden="true">→</li>
+    <li class="en-cours"><span class="numero">3</span>Réinjectez</li>
+  </ol>
   <p class="etiquette">Après l'IA</p>
   <h2 class="titre-page">Remettez les vraies données, <em>en un clic</em>.</h2>
   <p class="sous-titre">L'IA vous a rendu un DER, une lettre de mission ou un rapport avec des codes : l'outil les remplace par les vraies valeurs.</p>
@@ -17,7 +24,9 @@
           </div>
           <span class="note" style="color:var(--texte)">Changer ▾</span>
         </div>
-        <p class="explication note">Trouvé tout seul grâce aux codes du document.</p>
+        <p class="explication note">Dossier proposé d'après la référence du document. Vérifiez que c'est le bon.</p>
+        <button class="bouton" type="button" x-show="!dossierConfirme" @click="dossierConfirme = true">Confirmer ce dossier</button>
+        <p class="texte-vert" x-show="dossierConfirme" x-cloak style="margin:0">✓ Dossier confirmé</p>
       </section>
 
       <!-- 2 · La réponse de l'IA -->
@@ -57,7 +66,7 @@
           <span class="note">vraies valeurs en vert</span>
         </div>
         <div class="encadre" style="line-height: 1.75">
-          <p class="etiquette">Thomas Patrimoine</p>
+          <p class="etiquette">Exemple Patrimoine</p>
           <p style="font-size:15px; font-weight:600; margin:6px 0">Document d'entrée en relation</p>
           Remis à <span class="valeur-reelle">Madame Camille MARTIN</span><br>
           Adresse : <span class="valeur-reelle">12 rue Exemple, 75015 Paris</span><br>
@@ -67,7 +76,8 @@
       </section>
 
       <section class="carte">
-        <button class="bouton-principal" type="button" @click="creer">Remettre les vraies données (Word)</button>
+        <button class="bouton-principal" type="button" @click="creer" :disabled="!dossierConfirme">Remettre les vraies données (Word)</button>
+        <p class="explication note" x-show="!dossierConfirme">Confirmez d'abord le dossier (à gauche).</p>
         <div style="display:flex; gap:8px; margin-top:12px">
           <button class="bouton" type="button" @click="creer">Aussi en PDF</button>
           <button class="bouton" type="button" @click="creer">Ouvrir le dossier</button>
