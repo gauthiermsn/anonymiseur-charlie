@@ -1269,6 +1269,10 @@ Toutes les données sont **inventées** : IBAN, NIR et SIRET ont des clés de co
 (01 99 00 xx xx, 06 39 98 xx xx) et les e-mails sont en @example.com. L'avis d'imposition
 est un modèle fictif, marqué comme tel.
 
+Tous les noms sont **inventés** : clients, proches, sociétés, notaire, et aussi le cabinet
+« Horizon Patrimoine Conseil » et son conseiller « Julien Marchand ». Toute ressemblance
+avec une personne ou un cabinet réels serait fortuite.
+
 ## Format des fichiers .json (vérité terrain)
 
 Chaque document a un fichier `<document>.json` :

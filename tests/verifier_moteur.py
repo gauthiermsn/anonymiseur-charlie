@@ -14,7 +14,8 @@ from tests.hors_ligne import bloquer_reseau
 
 # Phrase fictive.
 PHRASE = ("Compte rendu du 12 mars : Madame Camille Martin et son époux Paul Martin "
-          "souhaitent préparer leur retraite.")
+          "souhaitent préparer leur retraite. Tél. : 06 39 98 12 34, "
+          "IBAN FR76 9999 3003 2156 7890 1234 564.")
 
 
 def main() -> int:
@@ -22,8 +23,9 @@ def main() -> int:
     with bloquer_reseau() as tentatives:
         try:
             from app.moteur.nlp import MODELE, creer_analyseur
+            from app.moteur.reconnaisseurs import reconnaisseurs_francais
 
-            analyseur, chargement = creer_analyseur()
+            analyseur, chargement = creer_analyseur(reconnaisseurs_francais())
             debut = time.perf_counter()
             resultats = analyseur.analyze(text=PHRASE, language="fr")
             analyse = time.perf_counter() - debut
@@ -37,9 +39,9 @@ def main() -> int:
         return 1
 
     print(f"Modèle français chargé : {MODELE} ({chargement:.1f} s)")
-    print(f"Phrase de test analysée en {analyse * 1000:.0f} ms. Personnes trouvées :")
+    print(f"Phrase de test analysée en {analyse * 1000:.0f} ms. Éléments trouvés :")
     for r in sorted(resultats, key=lambda r: r.start):
-        print(f"  - {PHRASE[r.start:r.end]}")
+        print(f"  - {r.entity_type} : {PHRASE[r.start:r.end]}")
     print("Aucun accès réseau.")
     return 0
 

@@ -109,7 +109,53 @@ def moteur_simule(entree: Path, verite: dict, sortie: Path) -> Path | None:
     return produit
 
 
-MOTEURS = {"temoin": moteur_temoin, "simule": moteur_simule}
+def moteur_regles(entree: Path, verite: dict, sortie: Path) -> Path:
+    """Moteur provisoire de la sous-étape 3.1 : les détecteurs par règles seuls (sans spaCy).
+
+    Tous les formats lisibles : on extrait le texte (corps, tableaux, en-têtes, pieds de
+    page, métadonnées), on masque, et on écrit un .txt qui est noté. Le vrai masquage
+    dans le format d'origine arrive à l'étape 4.
+    Dans un CSV, le nom de la colonne sert de contexte (« date_naissance » annonce une
+    date de naissance).
+    """
+    import csv
+
+    from app.moteur.reconnaisseurs import detecter
+
+    codes, compteurs = {}, Counter()
+
+    def coder(t) -> str:
+        cle = (t.type, normaliser(t.valeur).lower())
+        if cle not in codes:
+            prefixe = PREFIXES.get(t.type, t.type)
+            compteurs[prefixe] += 1
+            codes[cle] = f"[{prefixe}_{compteurs[prefixe]}]"
+        return codes[cle]
+
+    def masquer(texte: str, contexte: str = "") -> str:
+        for t in reversed(detecter(texte, contexte)):
+            texte = texte[:t.debut] + coder(t) + texte[t.fin:]
+        return texte
+
+    if entree.suffix.lower() == ".csv":
+        brut = entree.read_text(encoding="utf-8-sig")
+        separateur = csv.Sniffer().sniff(brut.split("\n", 1)[0], delimiters=";,\t").delimiter
+        lignes = list(csv.reader(brut.splitlines(), delimiter=separateur))
+        entete = lignes[0] if lignes else []
+        masque = [separateur.join(masquer(c) for c in entete)]
+        for ligne in lignes[1:]:
+            masque.append(separateur.join(
+                masquer(c, entete[i] if i < len(entete) else "") for i, c in enumerate(ligne)))
+        texte = "\n".join(masque)
+    else:
+        texte = "\n".join(masquer(t) for _, t in extraire_zones(entree))
+
+    produit = sortie / (entree.name + ".txt")
+    produit.write_text(texte, encoding="utf-8")
+    return produit
+
+
+MOTEURS = {"temoin": moteur_temoin, "simule": moteur_simule, "regles": moteur_regles}
 
 
 # ---------------------------------------------------------------------------
@@ -412,6 +458,12 @@ def main():
         return
     precedent = (rapport_precedent(args.comparer, args.controle)
                  if args.comparer is not None else None)
+
+    if args.moteur == "regles":
+        # Chargement de Presidio mesuré à part, hors du temps par document.
+        debut = time.perf_counter()
+        import app.moteur.reconnaisseurs  # noqa: F401
+        print(f"Chargement du moteur : {time.perf_counter() - debut:.1f} s")
 
     resultats = []
     with tempfile.TemporaryDirectory() as sortie:
