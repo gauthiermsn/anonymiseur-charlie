@@ -1,16 +1,23 @@
 {% extends "base.html" %}
 {% block contenu %}
 <div x-data="ecranAnonymiser">
+  <ol class="fil-etapes" aria-label="Les 3 étapes">
+    <li class="en-cours"><span class="numero">1</span>Masquez</li>
+    <li class="fleche" aria-hidden="true">→</li>
+    <li><span class="numero">2</span>Donnez à votre IA</li>
+    <li class="fleche" aria-hidden="true">→</li>
+    <li><span class="numero">3</span>Réinjectez</li>
+  </ol>
   <p class="etiquette">Avant l'IA</p>
   <h2 class="titre-page">Masquez vos données client, <em>en local</em>.</h2>
   <p class="sous-titre">Déposez vos documents, vérifiez ce qui sera masqué, puis donnez la version codée à votre IA.</p>
 
   <div class="grille grille-anonymiser">
     <div class="pile">
-      <!-- 1 · Vos documents -->
+      <!-- 1 · Documents à masquer -->
       <section class="carte">
         <div class="carte-entete">
-          <h3 class="carte-titre">1 · Vos documents</h3>
+          <h3 class="carte-titre">1 · Documents à masquer</h3>
           <span class="note">PDF, Word, texte · même scannés</span>
         </div>
         <template x-for="doc in documents" :key="doc.nom">
@@ -23,7 +30,7 @@
         <label class="depot" :class="survol && 'survol'"
                @dragover.prevent="survol = true" @dragleave="survol = false"
                @drop.prevent="ajouterFichiers($event.dataTransfer.files)">
-          + Glissez d'autres documents du même client
+          + Ajouter un document de ce client
           <input type="file" multiple hidden @change="ajouterFichiers($event.target.files)">
         </label>
         <div class="ligne-champ">
@@ -106,7 +113,7 @@
           <button type="button" :class="format === 'meme' && 'choisi'" @click="format = 'meme'">Même format (PDF, Word)</button>
           <button type="button" :class="format === 'texte' && 'choisi'" @click="format = 'texte'">Texte à copier-coller</button>
         </div>
-        <button class="bouton-principal" type="button" @click="creer">Créer les versions masquées</button>
+        <button class="bouton-principal" type="button" @click="creer">Créer les copies masquées (à donner à l'IA)</button>
         <p class="explication">La table de correspondance reste chiffrée sur cet ordinateur. C'est une pseudonymisation : une très bonne mesure de minimisation, à garder dans votre dossier de preuve.</p>
       </section>
     </div>

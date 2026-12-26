@@ -102,6 +102,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .titre-page em { font-style: normal; color: var(--vert); }
 .sous-titre { font-size: 15px; color: var(--secondaire); margin: 0 0 24px; }
 
+/* Fil en 3 étapes (écran Anonymiser) */
+.fil-etapes { display: flex; align-items: center; gap: 10px; list-style: none; padding: 0; margin: 0 0 20px; font-size: 13px; color: var(--secondaire); flex-wrap: wrap; }
+.fil-etapes li { display: flex; align-items: center; gap: 8px; }
+.fil-etapes .numero { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--bord); background: var(--carte); font-size: 12px; font-weight: 500; }
+.fil-etapes .en-cours { color: var(--texte); font-weight: 500; }
+.fil-etapes .en-cours .numero { background: var(--vert); border-color: var(--vert); color: #fff; }
+.fil-etapes .fleche { color: var(--discret); }
+
 /* ---------- Grille et cartes ---------- */
 
 .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }

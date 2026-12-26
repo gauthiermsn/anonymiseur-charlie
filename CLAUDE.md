@@ -47,15 +47,18 @@ Je débute en code. Explique chaque étape en une ou deux phrases simples, en fr
 - Écriture manuscrite, signatures et tampons sont mal lus : le CGP les masque à la main dans l'écran de relecture.
 
 ## Réinjection
-- Entrée : le document rendu par l'IA (Word, PDF texte, .txt, .md, ou texte collé).
-- Trouver le dossier automatiquement grâce aux codes présents (ou le choisir à la main).
+- Entrée : la réponse de l'IA, document avec les codes (Word, PDF texte, .txt, .md, ou texte collé).
+- Tous les dossiers ont un [CLIENT_1] : les codes seuls ne suffisent pas à retrouver le bon dossier. Donc :
+  - chaque copie masquée porte la référence du dossier (ligne « Réf. dossier : MAR-07 » en tête + référence dans le nom du fichier) — étape 6 ;
+  - à la réinjection, l'outil propose le dossier (grâce à la référence), mais le CGP doit le confirmer : jamais de choix silencieux — étape 7 ;
+  - alerte si la réponse contient des codes absents du dossier choisi — étape 7.
 - Remplacer chaque code par sa vraie valeur en gardant la mise en forme.
 - Signaler les codes inconnus (inventés par l'IA) : les laisser tels quels, surlignés.
 - Rappeler que le document final contient de nouveau les vraies données.
 
 ## Les 4 écrans (fidèles à docs/maquette/maquette.pdf)
-1. Anonymiser : 1 · Vos documents (dépôt multiple, nom du dossier sans nom de client) · 2 · Ce qui sera masqué (tableau : case, élément, type, code, nombre de passages, variantes ; ajout manuel) · 3 · Aperçu (ce que verra l'IA, codes surlignés) · 4 · Contrôle et export (contrôles, format de sortie, bouton « Créer les versions masquées »).
-2. Réinjecter : dossier, document rendu par l'IA, contrôle (codes remplacés, codes inconnus), aperçu final, « Créer le document final ».
+1. Anonymiser : en haut, un fil en 3 étapes « 1. Masquez → 2. Donnez à votre IA → 3. Réinjectez ». 1 · Documents à masquer (dépôt multiple, « + Ajouter un document de ce client », nom du dossier sans nom de client) · 2 · Ce qui sera masqué (tableau : case, élément, type, code, nombre de passages, variantes ; ajout manuel) · 3 · Aperçu (ce que verra l'IA, codes surlignés) · 4 · Contrôle et export (contrôles, format de sortie, bouton « Créer les copies masquées (à donner à l'IA) »).
+2. Réinjecter : dossier (proposé, à confirmer), « La réponse de l'IA (document avec les codes) », contrôle (codes remplacés, codes inconnus, codes absents du dossier), aperçu final, « Remettre les vraies données ».
 3. Mes dossiers : tableau des dossiers (documents, éléments, dates, suppression auto), Réinjecter / Supprimer, export d'un journal pour le dossier de preuve (sans aucune donnée client).
 4. Réglages : types masqués, liste « jamais masqués », OCR, blocage en cas de fuite, durée de conservation.
 Style (comme charliewealth.fr) : thème clair, fond #f7f8f9, cartes blanches bord #e5e5e5 arrondi 16 px, texte #0a0a0a, secondaire #606672, accent vert #14715a, police Inter uniquement, titres 40 px poids 500 avec un mot en vert, petites étiquettes en majuscules grises, barre d'icônes fine à gauche, barre du haut avec le nom de l'écran.
@@ -91,8 +94,8 @@ Style (comme charliewealth.fr) : thème clair, fond #f7f8f9, cartes blanches bor
 3. Moteur de détection : Presidio + spaCy français + reconnaisseurs français + liste blanche + propagation des variantes.
 4. Masquage texte, Word et Excel + contrôle anti-fuite. À ajouter alors au script de score : le contrôle des codes cohérents (les formes d'une même `entite` du .json reçoivent le même code, et deux entités différentes des codes différents). Ajouter aussi le vrai moteur à `MOTEURS` dans tests/score.py.
 5. Masquage PDF texte (redaction réelle) puis PDF scanné (OCR). À ajouter alors au script de score : l'OCR du fichier produit (le scan A05 est « non mesurable » d'ici là).
-6. Table de correspondance chiffrée + Mes dossiers + suppression automatique.
-7. Réinjection (Word, PDF, texte) + codes inconnus.
+6. Table de correspondance chiffrée + Mes dossiers + suppression automatique + référence du dossier sur chaque copie masquée.
+7. Réinjection (Word, PDF, texte) + codes inconnus + confirmation du dossier par le CGP + alerte codes absents du dossier.
 8. Écrans branchés : relecture, aperçu, contrôles, réglages, journal.
 9. .exe avec Tesseract et le modèle inclus, GitHub Actions, mise en ligne.
 
