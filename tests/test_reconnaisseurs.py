@@ -14,7 +14,8 @@ from app.moteur import validations as v
 from app.moteur.reconnaisseurs import (ReconnaisseurAdresse, ReconnaisseurCivilite,
                                        ReconnaisseurContrat, ReconnaisseurDateNaissance,
                                        ReconnaisseurEmail, ReconnaisseurIBAN, ReconnaisseurNIR,
-                                       ReconnaisseurNumFiscal, ReconnaisseurSIRET,
+                                       ReconnaisseurNumFiscal, ReconnaisseurPieceIdentite,
+                                       ReconnaisseurRIB, ReconnaisseurSIRET,
                                        ReconnaisseurTelephone, detecter)
 
 
@@ -49,6 +50,16 @@ class TestValidations(unittest.TestCase):
         self.assertTrue(v.cle_siren_siret_valide("793 456 120"))
         self.assertFalse(v.cle_siren_siret_valide("812 345 676 00026"))
         self.assertTrue(v.cle_siren_siret_valide("35600000000001"))  # La Poste : somme des chiffres ÷ 5
+
+    def test_rib(self):
+        self.assertTrue(v.cle_rib_valide("30006", "00001", "12345678901", "89"))
+        self.assertTrue(v.cle_rib_valide("20041", "01005", "0500013M026", "06"))  # lettre M
+        self.assertFalse(v.cle_rib_valide("30006", "00001", "12345678901", "88"))
+
+    def test_isin(self):
+        self.assertTrue(v.isin_valide("FR0010315770"))
+        self.assertTrue(v.isin_valide("US0378331005"))
+        self.assertFalse(v.isin_valide("FR0010315771"))
 
 
 class TestNIR(unittest.TestCase):
@@ -152,20 +163,36 @@ class TestAdresse(unittest.TestCase):
     r = ReconnaisseurAdresse()
 
     def test_voies(self):
+        # Le code postal est pris avec la rue ; la ville reste visible.
         cas = {
-            "demeurant 12 rue des Lilas, 69003 Lyon": "12 rue des Lilas",
-            "9 RUE DE LA MONNAIE\n35000 RENNES": "9 RUE DE LA MONNAIE",
-            "vit au 27 chemin des Vignes, 31500 Toulouse.": "27 chemin des Vignes",
+            "demeurant 12 rue des Lilas, 69003 Lyon": "12 rue des Lilas, 69003",
+            "9 RUE DE LA MONNAIE\n35000 RENNES": "9 RUE DE LA MONNAIE\n35000",
+            "vit au 27 chemin des Vignes, 31500 Toulouse.": "27 chemin des Vignes, 31500",
             "Adresse : 14 allée des Platanes": "14 allée des Platanes",
             "au 3 bis avenue Victor-Hugo et souhaite": "3 bis avenue Victor-Hugo",
-            "5 impasse des Mouettes 44000 Nantes": "5 impasse des Mouettes",
+            "5 impasse des Mouettes 44000 Nantes": "5 impasse des Mouettes 44000",
+            "18 Grande Rue, 25000 Besançon": "18 Grande Rue, 25000",
+            "4 Petite Rue - 21000 Dijon": "4 Petite Rue - 21000",
+            "10 av. J. Jaurès": "10 av. J. Jaurès",
+            "7 bd. V. Hugo, 13001 Marseille": "7 bd. V. Hugo, 13001",
+            "12 rés. Les Pins": "12 rés. Les Pins",
+            "Lieu-dit La Grange, 24200 Vitrac": "Lieu-dit La Grange, 24200",
+            "Hameau de Bellevue": "Hameau de Bellevue",
+            "BP 45, 13001 Marseille": "BP 45, 13001",
+            "CS 70012 - 75008 Paris": "CS 70012 - 75008",
         }
         for texte, attendu in cas.items():
             self.assertEqual(valeurs(self.r, texte), [attendu], texte)
 
     def test_complement(self):
         self.assertEqual(valeurs(self.r, "Résidence Les Tilleuls - Bât. B, 12 rue des Lilas"),
-                         ["12 rue des Lilas", "Résidence Les Tilleuls - Bât. B"])
+                         ["Résidence Les Tilleuls - Bât. B", "12 rue des Lilas"])
+
+    def test_code_postal_seul(self):
+        # Début de ligne (lettre sur deux paragraphes) ou annoncé par « Code postal ».
+        self.assertEqual(valeurs(self.r, "35000 RENNES"), ["35000"])
+        self.assertEqual(valeurs(self.r, "Code postal et ville | 44000 Nantes"), ["44000"])
+        self.assertEqual(self.r.trouver("Il a versé 15000 sur son livret"), [])
 
     def test_pas_une_adresse(self):
         for texte in ["2 cours de piano par semaine", "3 places de parking",
@@ -183,6 +210,12 @@ class TestDateNaissance(unittest.TestCase):
             "Date de naissance | 09/02/1981": "09/02/1981",
             "Date de naissance du partenaire | 17/05/1979": "17/05/1979",
             "Hélène (née le 1er octobre 1961)": "1er octobre 1961",
+            "née le 3-3-68": "3-3-68",
+            "né le 14.07.1955": "14.07.1955",
+            "date de naissance : 1968-03-03": "1968-03-03",
+            "DDN : 03/03/1968": "03/03/1968",
+            "née en mars 1968": "mars 1968",
+            "né en sept. 1950": "sept. 1950",
         }
         for texte, attendu in cas.items():
             self.assertEqual(valeurs(self.r, texte), [attendu], texte)
@@ -193,6 +226,14 @@ class TestDateNaissance(unittest.TestCase):
             self.assertNotIn("10 décembre 2026", valeurs(self.r, texte))
             self.assertNotIn("26/11/2026", valeurs(self.r, texte))
             self.assertNotIn("12 novembre 2026", valeurs(self.r, texte))
+
+    def test_parentheses_apres_un_nom(self):
+        t = self.r.trouver("Mme Durand (03/03/1968) et M. Durand (12 mai 1965)")
+        self.assertEqual([x.valeur for x in t], ["03/03/1968", "12 mai 1965"])
+        self.assertTrue(all(x.a_verifier for x in t))
+        # Date trop récente, ou pas de nom juste avant : ce n'est pas une naissance.
+        self.assertEqual(self.r.trouver("Rendez-vous Durand (26/11/2026)"), [])
+        self.assertEqual(self.r.trouver("Versement (03/03/1968)"), [])
 
     def test_contexte_colonne(self):
         self.assertEqual([t.valeur for t in detecter("14/03/1972", contexte="date_naissance")],
@@ -209,18 +250,58 @@ class TestNumFiscal(unittest.TestCase):
         self.assertEqual(self.r.trouver("Référence 21 98 765 432 109"), [])
 
 
+class TestRIB(unittest.TestCase):
+    r = ReconnaisseurRIB()
+
+    def test(self):
+        t = self.r.trouver("RIB : 30006 00001 12345678901 89")
+        self.assertEqual([(x.valeur, x.a_verifier) for x in t],
+                         [("30006 00001 12345678901 89", "")])
+        t = self.r.trouver("RIB : 30006 00001 12345678901 88")
+        self.assertEqual(t[0].a_verifier, "clé de contrôle fausse")
+        self.assertEqual(self.r.trouver("Total 30006000011234567890188"), [])
+
+
+class TestPieceIdentite(unittest.TestCase):
+    r = ReconnaisseurPieceIdentite()
+
+    def test_avec_mot(self):
+        for texte, attendu in {"passeport 12AB34567": "12AB34567",
+                               "carte d'identité n° 880692310285": "880692310285",
+                               "CNI : X4RTBPFW4": "X4RTBPFW4",
+                               "titre de séjour n° 1234567890": "1234567890"}.items():
+            t = self.r.trouver(texte)
+            self.assertEqual([(x.valeur, x.a_verifier) for x in t], [(attendu, "")], texte)
+
+    def test_forme_de_passeport_sans_mot(self):
+        t = self.r.trouver("n° 12AB34567")
+        self.assertEqual(t[0].valeur, "12AB34567")
+        self.assertTrue(t[0].a_verifier)
+
+    def test_carte_d_identite_n_est_plus_un_contrat(self):
+        self.assertEqual([x.type for x in detecter("carte d'identité n° 880692310285")],
+                         ["PIECE_IDENTITE"])
+
+
 class TestContrat(unittest.TestCase):
     r = ReconnaisseurContrat()
 
     def test_formes(self):
         for numero in ["AV-2019-004521", "PER-IND-77812", "CA-88 0142 557", "GV-55 018 472",
                        "CT 0045 2217 88", "PER 7781 2290", "0012 7745 213", "4455-0098-12",
-                       "00045 87120 33", "201944587106"]:
+                       "00045 87120 33", "201944587106", "P0098812", "7H-55120"]:
             self.assertEqual(valeurs(self.r, f"Contrat : {numero} |"), [numero], numero)
 
     def test_court_avec_mot(self):
         self.assertEqual(valeurs(self.r, "Contrat n° 4589 2211"), ["4589 2211"])
-        self.assertEqual(self.r.trouver("Dossier 4589 2211"), [])
+        self.assertEqual(self.r.trouver("Rendez-vous 4589 2211"), [])
+        for texte, attendu in {"PER individuel réf. P0098812": "P0098812",
+                               "police n° 7H-55120": "7H-55120",
+                               "n° client 4478120": "4478120",
+                               "n° d'adhérent AD4471": "AD4471",
+                               "référence dossier 552190": "552190"}.items():
+            self.assertEqual(valeurs(self.r, texte), [attendu], texte)
+        self.assertEqual(self.r.trouver("Produit P0098"), [])  # trop court sans mot
 
     def test_pas_un_contrat(self):
         for texte in ["contrat de 1 200 000 € investi", "PEA 48 000 €", "ORIAS n° 99 000 123",
@@ -239,6 +320,14 @@ class TestCivilite(unittest.TestCase):
             "le compte de M. de La Tour : IBAN": ["de La Tour"],
             "M. Rose ne conduit plus": ["Rose"],
             "Mme LEFÈVRE Nathalie": ["LEFÈVRE Nathalie"],
+            "Mr Durand": ["Durand"],
+            "Mme. Durand": ["Durand"],
+            "Mlle. Petit": ["Petit"],
+            "MADAME MARTIN": ["MARTIN"],
+            "Monsieur Le Gall": ["Le Gall"],
+            "Maître d'Ormesson": ["d'Ormesson"],
+            "Mme Claire Fabre. Client depuis 2010": ["Claire Fabre"],
+            "M. J. Durand": ["J. Durand"],
         }
         for texte, attendu in cas.items():
             self.assertEqual(valeurs(self.r, texte), attendu, texte)
@@ -246,12 +335,29 @@ class TestCivilite(unittest.TestCase):
     def test_formule_de_politesse(self):
         self.assertEqual(self.r.trouver("Madame, Monsieur, veuillez agréer"), [])
 
+    def test_titre_n_est_pas_un_nom(self):
+        for texte in ["Madame la Présidente", "Monsieur le Directeur", "Madame la Juge Martin",
+                      "Monsieur Le Directeur", "Madame Présidente", "Monsieur le Maire"]:
+            self.assertEqual(self.r.trouver(texte), [], texte)
+
+    def test_minuscules_a_verifier(self):
+        t = self.r.trouver("rdv avec monsieur durand et madame petit")
+        self.assertEqual([x.valeur for x in t], ["durand", "petit"])
+        self.assertTrue(all(x.a_verifier == "nom en minuscules" for x in t))
+        for texte in ["Madame souhaite investir", "monsieur a signé", "madame est venue"]:
+            self.assertEqual(self.r.trouver(texte), [], texte)
+
 
 class TestEnsemble(unittest.TestCase):
     def test_le_plus_sur_gagne(self):
         # L'IBAN contient des suites de chiffres : seul l'IBAN est gardé.
         t = detecter("IBAN FR76 9999 3003 2156 7890 1234 564 ; tél. 01 99 00 23 45")
         self.assertEqual([x.type for x in t], ["IBAN", "TEL"])
+
+    def test_isin_jamais_masque(self):
+        self.assertEqual(detecter("Fonds Carmignac (ISIN FR0010315770), part C"), [])
+        # Un code de même forme mais à la clé fausse n'est pas protégé.
+        self.assertNotEqual(detecter("réf. FR0010315771"), [])
 
     def test_presidio(self):
         r = ReconnaisseurIBAN()

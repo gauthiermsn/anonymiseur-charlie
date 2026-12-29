@@ -69,3 +69,25 @@ def cle_siren_siret_valide(numero: str) -> bool:
     if len(n) == 14 and n.startswith("356000000"):
         return sum(map(int, n)) % 5 == 0
     return luhn_valide(n)
+
+
+# Lettres d'un n° de compte RIB : A et J valent 1, B, K et S valent 2, etc.
+_LETTRES_RIB = {c: str(i % 9 + 1) for i, c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ")}
+_LETTRES_RIB.update({c: str("STUVWXYZ".index(c) + 2) for c in "STUVWXYZ"})
+
+
+def cle_rib_valide(banque: str, guichet: str, compte: str, cle: str) -> bool:
+    """RIB français : clé = 97 - ((89 × banque + 15 × guichet + 3 × compte) modulo 97)."""
+    compte = "".join(_LETTRES_RIB.get(c, c) for c in compte.upper())
+    if not (banque + guichet + compte + cle).isdigit():
+        return False
+    return 97 - (89 * int(banque) + 15 * int(guichet) + 3 * int(compte)) % 97 == int(cle)
+
+
+def isin_valide(code: str) -> bool:
+    """Code ISIN (fonds, actions) : 2 lettres de pays, 9 caractères, 1 chiffre de contrôle.
+    Chaque lettre devient un nombre (A = 10 ... Z = 35), puis Luhn sur l'ensemble."""
+    code = code.upper()
+    if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", code):
+        return False
+    return luhn_valide("".join(str(int(c, 36)) for c in code))
