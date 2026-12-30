@@ -1,0 +1,97 @@
+# Mots des documents de CGP que spaCy prend parfois pour un nom, surtout seuls dans
+# une cellule de tableau ou en début de ligne (« Cliente », « Fils », « Clause »).
+# Un nom d'un seul mot, trouvé par spaCy seul et présent dans cette liste, n'est pas
+# masqué d'office : il sort « à vérifier », décoché, avec la raison.
+# Un mot par ligne ; majuscules et accents ne comptent pas.
+# Rôles
+client
+cliente
+clients
+conjoint
+conjointe
+epoux
+epouse
+mari
+femme
+fils
+fille
+filles
+enfant
+enfants
+pere
+mere
+frere
+soeur
+beneficiaire
+beneficiaires
+souscripteur
+souscriptrice
+assure
+assuree
+titulaire
+cotitulaire
+usufruitier
+usufruitiere
+nu-proprietaire
+heritier
+heritiere
+defunt
+defunte
+conseiller
+conseillere
+courtier
+intermediaire
+mandataire
+notaire
+expert-comptable
+associe
+associee
+gerant
+gerante
+# Mots de document
+clause
+compte
+contrat
+document
+dossier
+objet
+remis
+signe
+signature
+date
+lieu
+annexe
+total
+situation
+profession
+# Métiers courants (colonne « profession » d'un tableau)
+pharmacien
+pharmacienne
+medecin
+avocat
+avocate
+ingenieur
+ingenieure
+enseignant
+enseignante
+professeur
+professeure
+infirmier
+infirmiere
+cadre
+artisan
+commercant
+commercante
+agriculteur
+agricultrice
+retraite
+retraitee
+salarie
+salariee
+fonctionnaire
+dirigeant
+dirigeante
+architecte
+dentiste
+kinesitherapeute
+veterinaire

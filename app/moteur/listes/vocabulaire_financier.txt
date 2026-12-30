@@ -1,0 +1,59 @@
+# Mots du vocabulaire financier qui ne sont pas des prénoms.
+# Un nom trouvé par spaCy qui contient l'un de ces mots (« Carmignac Patrimoine »,
+# « Generali Vie ») n'est pas masqué d'office : il sort « à vérifier », décoché,
+# avec la raison. Précédé d'une civilité, il est toujours masqué.
+# Un mot par ligne ; majuscules et accents ne comptent pas.
+patrimoine
+patrimonial
+patrimoniale
+gestion
+gestions
+capital
+capitaux
+invest
+investissement
+investissements
+investissements
+asset
+assets
+management
+assurance
+assurances
+vie
+life
+epargne
+rendement
+rendements
+selection
+croissance
+dividende
+dividendes
+immobilier
+immo
+obligations
+obligataire
+actions
+allocation
+flexible
+opportunites
+finance
+finances
+financiere
+partners
+fund
+funds
+bank
+banque
+mutuelle
+prevoyance
+retraite
+placement
+placements
+securite
+global
+monde
+europe
+euro
+international
+conseil
+conseils

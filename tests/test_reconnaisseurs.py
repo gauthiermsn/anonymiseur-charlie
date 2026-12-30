@@ -1,4 +1,7 @@
-"""Tests unitaires des détecteurs français par règles (sous-étape 3.1).
+"""Tests unitaires des détecteurs français (règles 3.1 et 3.1 bis, noms de personnes 3.2).
+
+Les tests de spaCy (classe TestSpacy) chargent le modèle une seule fois ; les autres
+n'en ont pas besoin.
 
 Lancer depuis la racine du projet :
     .venv\\Scripts\\python -m unittest tests.test_reconnaisseurs -v
@@ -16,7 +19,8 @@ from app.moteur.reconnaisseurs import (ReconnaisseurAdresse, ReconnaisseurCivili
                                        ReconnaisseurEmail, ReconnaisseurIBAN, ReconnaisseurNIR,
                                        ReconnaisseurNumFiscal, ReconnaisseurPieceIdentite,
                                        ReconnaisseurRIB, ReconnaisseurSIRET,
-                                       ReconnaisseurTelephone, detecter)
+                                       ReconnaisseurTelephone, Trouvaille, detecter)
+from app.moteur.personnes import assembler, attribuer_roles, filtrer_candidats
 
 
 def valeurs(reconnaisseur, texte):
@@ -185,8 +189,29 @@ class TestAdresse(unittest.TestCase):
             self.assertEqual(valeurs(self.r, texte), [attendu], texte)
 
     def test_complement(self):
+        # Complément et rue qui se suivent : une seule adresse.
         self.assertEqual(valeurs(self.r, "Résidence Les Tilleuls - Bât. B, 12 rue des Lilas"),
-                         ["Résidence Les Tilleuls - Bât. B", "12 rue des Lilas"])
+                         ["Résidence Les Tilleuls - Bât. B, 12 rue des Lilas"])
+        cas = {
+            "11 sq. Rapp, 75007 Paris": "11 sq. Rapp, 75007",
+            "Villa Mon Repos, route de la Plage, 83120 Sainte-Maxime":
+                "Villa Mon Repos, route de la Plage, 83120",
+            "22 allée des Tilleuls, appt 14, 31000 Toulouse": "22 allée des Tilleuls, appt 14, 31000",
+            "5 rue Pasteur - Bât. C - 3e étage, 13001 Marseille":
+                "5 rue Pasteur - Bât. C - 3e étage, 13001",
+            "Mas des Oliviers, 30000 Nîmes": "Mas des Oliviers, 30000",
+        }
+        for texte, attendu in cas.items():
+            self.assertEqual(valeurs(self.r, texte), [attendu], texte)
+
+    def test_voie_sans_numero(self):
+        # Prise seulement si un code postal suit (même ligne ou ligne suivante).
+        self.assertEqual(valeurs(self.r, "route de la Plage, 83120 Sainte-Maxime"),
+                         ["route de la Plage, 83120"])
+        self.assertEqual(valeurs(self.r, "chemin des Vignes\n24200 Vitrac"),
+                         ["chemin des Vignes\n24200"])
+        for texte in ["prendre la route de Lyon demain", "il habite rue Pasteur à Lyon"]:
+            self.assertEqual(self.r.trouver(texte), [], texte)
 
     def test_code_postal_seul(self):
         # Début de ligne (lettre sur deux paragraphes) ou annoncé par « Code postal ».
@@ -226,6 +251,20 @@ class TestDateNaissance(unittest.TestCase):
             self.assertNotIn("10 décembre 2026", valeurs(self.r, texte))
             self.assertNotIn("26/11/2026", valeurs(self.r, texte))
             self.assertNotIn("12 novembre 2026", valeurs(self.r, texte))
+
+    def test_dates_reliees_et_anniversaire(self):
+        self.assertEqual(valeurs(self.r, "nés respectivement le 4 mai 1961 et le 9 juin 1963"),
+                         ["4 mai 1961", "9 juin 1963"])
+        self.assertEqual(valeurs(self.r, "nées le 03/03/1968, 12/05/1970 et 01/01/1972"),
+                         ["03/03/1968", "12/05/1970", "01/01/1972"])
+        self.assertEqual(valeurs(self.r, "anniversaire le 12 février 1959"), ["12 février 1959"])
+        t = self.r.trouver("son anniversaire le 12 février")
+        self.assertEqual([(x.valeur, x.a_verifier) for x in t], [("12 février", "date sans l'année")])
+        # « né en 1968 » équivaut à un âge : reste visible.
+        self.assertEqual(self.r.trouver("né en 1968"), [])
+        # Une date sans lien avec une naissance reste visible, même après une autre date.
+        self.assertEqual(valeurs(self.r, "né le 4 mai 1961. Rendez-vous le 9 juin 2024"),
+                         ["4 mai 1961"])
 
     def test_parentheses_apres_un_nom(self):
         t = self.r.trouver("Mme Durand (03/03/1968) et M. Durand (12 mai 1965)")
@@ -303,6 +342,10 @@ class TestContrat(unittest.TestCase):
             self.assertEqual(valeurs(self.r, texte), [attendu], texte)
         self.assertEqual(self.r.trouver("Produit P0098"), [])  # trop court sans mot
 
+    def test_reference_avec_barres(self):
+        self.assertEqual(valeurs(self.r, "réf. contrat : GF/2021/0045"), ["GF/2021/0045"])
+        self.assertEqual(self.r.trouver("PER ouvert le 12/03/2021"), [])
+
     def test_pas_un_contrat(self):
         for texte in ["contrat de 1 200 000 € investi", "PEA 48 000 €", "ORIAS n° 99 000 123",
                       "69003 Lyon", "Rendement 4 500 000 euros", "compte 250 000 %"]:
@@ -314,7 +357,7 @@ class TestCivilite(unittest.TestCase):
 
     def test_nom_sans_civilite(self):
         cas = {
-            "Madame Camille MARTIN, née Dupont": ["Camille MARTIN"],
+            "Madame Camille MARTIN, née Dupont": ["Camille MARTIN", "Dupont"],
             "M. et Mme Dupont souhaitent": ["Dupont"],
             "Monsieur et Madame MARTIN": ["MARTIN"],
             "le compte de M. de La Tour : IBAN": ["de La Tour"],
@@ -332,6 +375,28 @@ class TestCivilite(unittest.TestCase):
         for texte, attendu in cas.items():
             self.assertEqual(valeurs(self.r, texte), attendu, texte)
 
+    def test_nom_entier(self):
+        cas = {
+            "Mme Marie-Hélène de Saint-Aubin": ["Marie-Hélène de Saint-Aubin"],
+            "Mmes Durand et Roche": ["Durand", "Roche"],
+            "MM. Durand et Roche": ["Durand", "Roche"],
+            "Messieurs Durand, Roche et Petit": ["Durand", "Roche", "Petit"],
+            "Madame Durand née Roche": ["Durand", "Roche"],
+            "Madame veuve Durand": ["Durand"],
+            "M. de la Tour": ["de la Tour"],
+            "M. et Mme Dupont et leurs enfants": ["Dupont"],
+        }
+        for texte, attendu in cas.items():
+            self.assertEqual(valeurs(self.r, texte), attendu, texte)
+
+    def test_civilites_ajoutees(self):
+        for texte in ["M Durand", "Veuve Durand", "Pr Durand", "Vve Durand", "Mme Martin épouse Durand"]:
+            self.assertIn("Durand", valeurs(self.r, texte), texte)
+        # « M » sans point n'est pris que devant une majuscule.
+        self.assertEqual(self.r.trouver("taille M et L"), [])
+        # « veuve » en minuscules n'est pas un nom.
+        self.assertEqual(self.r.trouver("elle est veuve depuis 2019"), [])
+
     def test_formule_de_politesse(self):
         self.assertEqual(self.r.trouver("Madame, Monsieur, veuillez agréer"), [])
 
@@ -346,6 +411,147 @@ class TestCivilite(unittest.TestCase):
         self.assertTrue(all(x.a_verifier == "nom en minuscules" for x in t))
         for texte in ["Madame souhaite investir", "monsieur a signé", "madame est venue"]:
             self.assertEqual(self.r.trouver(texte), [], texte)
+
+
+def proposer(texte, *morceaux):
+    """Positions de morceaux de texte, comme si spaCy les avait trouvés."""
+    return [(texte.index(m), texte.index(m) + len(m)) for m in morceaux]
+
+
+class TestPersonnes(unittest.TestCase):
+    """Combinaison règles + spaCy (spaCy simulé : résultats fixes et sans le modèle)."""
+
+    def noms(self, texte, *morceaux):
+        t = assembler(texte, [], proposer(texte, *morceaux))
+        return [(x.valeur, x.coche, x.a_verifier) for x in t if x.type == "PERSONNE"]
+
+    def test_civilite_retiree(self):
+        self.assertEqual(self.noms("Rendez-vous avec Madame Camille Martin.", "Madame Camille Martin"),
+                         [("Camille Martin", True, "")])
+        self.assertEqual(self.noms("Mmes Durand et Roche", "Mmes Durand et Roche"),
+                         [("Durand", True, ""), ("Roche", True, "")])
+        self.assertEqual(self.noms("Rendez-vous avec Durand.", "Durand"),
+                         [("Durand", True, "nom seul trouvé par spaCy")])
+
+    def test_le_plus_long_gagne(self):
+        texte = "Mme Marie-Hélène de Saint-Aubin"
+        regle = Trouvaille("PERSONNE", texte.index("Saint"), len(texte), "Saint-Aubin", 0.7)
+        t = assembler(texte, [regle], proposer(texte, "Marie-Hélène de Saint-Aubin"))
+        self.assertEqual([(x.valeur, x.coche, x.a_verifier) for x in t],
+                         [("Marie-Hélène de Saint-Aubin", True, "")])
+
+    def test_1_majuscules_seulement_les_sigles(self):
+        texte = "Rendez-vous avec MARTIN et PETIT, agréés AMF et ORIAS."
+        self.assertEqual([v for v, _, _ in self.noms(texte, "MARTIN", "PETIT", "AMF", "ORIAS")],
+                         ["MARTIN", "PETIT"])
+
+    def test_2_parts_de_et_support(self):
+        self.assertEqual(self.noms("cession des parts de Paul Martin", "Paul Martin"),
+                         [("Paul Martin", True, "")])
+        self.assertEqual(self.noms("arbitrage vers le support Paul Martin", "Paul Martin"),
+                         [("Paul Martin", True, "")])
+        self.assertEqual(self.noms("parts de SCPI Primovie", "Primovie"),
+                         [("Primovie", False, "après « scpi »")])
+
+    def test_3_ecartes_mais_montres(self):
+        self.assertEqual(self.noms("le fonds Carmignac Patrimoine", "Carmignac Patrimoine"),
+                         [("Carmignac Patrimoine", False, "vocabulaire financier (« patrimoine »)")])
+        self.assertEqual(self.noms("contrat chez l'assureur Generali", "Generali"),
+                         [("Generali", False, "après « assureur »")])
+        self.assertEqual(self.noms("Il vit à Saint-Martin.", "Saint-Martin"),
+                         [("Saint-Martin", False, "nom de lieu (Saint-…)")])
+        # Une civilité avant : toujours masqué.
+        self.assertEqual(self.noms("rencontre avec Mme Sophie Gestion", "Sophie Gestion"),
+                         [("Sophie Gestion", True, "")])
+        self.assertEqual(self.noms("le fonds de M. Paul Capital", "M. Paul Capital"),
+                         [("Paul Capital", True, "")])
+
+    def test_4_autre_type_gagne_sur_sa_partie(self):
+        texte = "Camille Martin 14 rue des Lilas, 69003 Lyon"
+        t = detecter(texte)  # règles seules : l'adresse
+        t = assembler(texte, [x for x in t], proposer(texte, "Camille Martin 14 rue des Lilas"))
+        self.assertEqual([(x.type, x.valeur, x.coche) for x in t],
+                         [("PERSONNE", "Camille Martin", True), ("ADRESSE", "14 rue des Lilas, 69003", True)])
+        texte = "Écrire à camille.martin@example.com"
+        t = assembler(texte, detecter(texte), proposer(texte, "camille.martin"))
+        self.assertEqual([x.type for x in t], ["EMAIL"])
+
+    def test_5_voie_sans_numero_ligne_suivante(self):
+        self.assertEqual([x.valeur for x in detecter("route de la Plage\n83120 Sainte-Maxime")],
+                         ["route de la Plage\n83120"])
+
+    def test_titre_n_est_pas_un_nom(self):
+        self.assertEqual(self.noms("Monsieur le Directeur", "Monsieur le Directeur"), [])
+
+    def test_cellules_et_tirets(self):
+        texte = "Camille MARTIN | Cliente | 54 ans"
+        self.assertEqual(self.noms(texte, texte),
+                         [("Camille MARTIN", True, ""),
+                          ("Cliente", False, "mot courant des documents (rôle, document)")])
+        # La civilité du groupe ne passe pas à la ligne suivante.
+        texte = "M. et Mme de La Tour\nHorizon Patrimoine Conseil"
+        self.assertEqual(self.noms(texte, "de La Tour\nHorizon"),
+                         [("de La Tour", True, ""), ("Horizon", False, "suivi de « patrimoine »")])
+        texte = "Cabinet Horizon Patrimoine Conseil"
+        self.assertEqual(self.noms(texte, "Horizon"),
+                         [("Horizon", False, "suivi de « patrimoine »")])
+        # Un vrai prénom seul reste coché (à vérifier).
+        self.assertEqual(self.noms("Fils : Hugo", "Fils", "Hugo"),
+                         [("Fils", False, "mot courant des documents (rôle, document)"),
+                          ("Hugo", True, "nom seul trouvé par spaCy")])
+        texte = "Julien Marchand - Horizon Patrimoine Conseil"
+        self.assertEqual(self.noms(texte, texte),
+                         [("Julien Marchand", True, ""),
+                          ("Horizon Patrimoine Conseil", False, "vocabulaire financier (« conseil »)")])
+
+    def test_nom_sans_majuscule_coche(self):
+        self.assertEqual(self.noms("rdv + laurent demain", "+ laurent"),
+                         [("laurent", True, "nom sans majuscule")])
+
+    def test_colonne_nom_d_un_tableau(self):
+        for colonne, cellule, attendu in [("nom", "MARTIN", ["MARTIN"]), ("prenom", "Camille", ["Camille"]),
+                                          ("nom_conjoint", "LEBON", ["LEBON"]),
+                                          ("nom", "12 rue des Lilas", []), ("ville", "Lyon", [])]:
+            t = [x.valeur for x in detecter(cellule, colonne) if x.type == "PERSONNE"]
+            self.assertEqual(t, attendu, (colonne, cellule))
+
+    def test_roles(self):
+        texte = ("Client : M. Paul Lefèvre, marié à Sophie Lefèvre. Leurs enfants Emma et Lucas. "
+                 "Conseiller : Julien Marchand. M. Paul Lefèvre signe.")
+        t = assembler(texte, [], proposer(texte, "M. Paul Lefèvre", "Sophie Lefèvre", "Emma",
+                                          "Lucas", "Julien Marchand"))
+        t.append(Trouvaille("PERSONNE", texte.rindex("Paul"), texte.rindex("Paul") + 12,
+                            "Paul Lefèvre", 0.7))
+        attribuer_roles([(texte, t)])
+        self.assertEqual([(x.valeur, x.type) for x in t],
+                         [("Paul Lefèvre", "CLIENT"), ("Sophie Lefèvre", "CONJOINT"),
+                          ("Emma", "ENFANT"), ("Lucas", "ENFANT"),
+                          ("Julien Marchand", "PERSONNE"), ("Paul Lefèvre", "CLIENT")])
+
+
+class TestSpacy(unittest.TestCase):
+    """Avec le vrai modèle spaCy (chargé une fois, depuis le projet)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from app.moteur.nlp import charger_spacy
+        cls.nlp = charger_spacy()
+
+    def noms(self, texte):
+        return [x.valeur for x in detecter(texte, nlp=self.nlp)
+                if x.type == "PERSONNE" and x.coche]
+
+    def test_noms_sans_civilite(self):
+        self.assertEqual(self.noms("Marié à Sophie Lefèvre, M. Paul Lefèvre vit à Lyon. "
+                                   "Leur fille Emma Lefèvre est étudiante."),
+                         ["Sophie Lefèvre", "Paul Lefèvre", "Emma Lefèvre"])
+        self.assertEqual(self.noms("cession des parts de Paul Martin"), ["Paul Martin"])
+
+    def test_civilite_visible(self):
+        for texte, attendu in {"Madame veuve Durand est venue.": ["Durand"],
+                               "Mme Marie-Hélène de Saint-Aubin est cliente.":
+                                   ["Marie-Hélène de Saint-Aubin"]}.items():
+            self.assertEqual(self.noms(texte), attendu, texte)
 
 
 class TestEnsemble(unittest.TestCase):

@@ -109,17 +109,20 @@ def moteur_simule(entree: Path, verite: dict, sortie: Path) -> Path | None:
     return produit
 
 
-def moteur_regles(entree: Path, verite: dict, sortie: Path) -> Path:
+def moteur_regles(entree: Path, verite: dict, sortie: Path, nlp=None) -> tuple[Path, dict]:
     """Moteur provisoire de la sous-étape 3.1 : les détecteurs par règles seuls (sans spaCy).
+    Avec `nlp` (moteur « regles_spacy », sous-étape 3.2), spaCy trouve aussi les noms.
 
     Tous les formats lisibles : on extrait le texte (corps, tableaux, en-têtes, pieds de
     page, métadonnées), on masque, et on écrit un .txt qui est noté. Le vrai masquage
     dans le format d'origine arrive à l'étape 4.
     Dans un CSV, le nom de la colonne sert de contexte (« date_naissance » annonce une
     date de naissance).
+    Seuls les éléments cochés sont masqués ; les décochés sont rendus à part.
     """
     import csv
 
+    from app.moteur.personnes import attribuer_roles
     from app.moteur.reconnaisseurs import detecter
 
     codes, compteurs = {}, Counter()
@@ -132,30 +135,58 @@ def moteur_regles(entree: Path, verite: dict, sortie: Path) -> Path:
             codes[cle] = f"[{prefixe}_{compteurs[prefixe]}]"
         return codes[cle]
 
-    def masquer(texte: str, contexte: str = "") -> str:
-        for t in reversed(detecter(texte, contexte)):
-            texte = texte[:t.debut] + coder(t) + texte[t.fin:]
-        return texte
-
+    # Les morceaux de texte, chacun avec son contexte (nom de colonne d'un CSV).
     if entree.suffix.lower() == ".csv":
         brut = entree.read_text(encoding="utf-8-sig")
         separateur = csv.Sniffer().sniff(brut.split("\n", 1)[0], delimiters=";,\t").delimiter
         lignes = list(csv.reader(brut.splitlines(), delimiter=separateur))
         entete = lignes[0] if lignes else []
-        masque = [separateur.join(masquer(c) for c in entete)]
-        for ligne in lignes[1:]:
-            masque.append(separateur.join(
-                masquer(c, entete[i] if i < len(entete) else "") for i, c in enumerate(ligne)))
-        texte = "\n".join(masque)
+        grille = [[(c, "") for c in entete]] + [
+            [(c, entete[i] if i < len(entete) else "") for i, c in enumerate(ligne)]
+            for ligne in lignes[1:]]
     else:
-        texte = "\n".join(masquer(t) for _, t in extraire_zones(entree))
+        separateur, grille = None, [[(t, "")] for _, t in extraire_zones(entree)]
 
+    # Détection sur tout le document, puis rôles dans l'ordre du document.
+    zones = [(texte, detecter(texte, contexte, nlp)) for ligne in grille for texte, contexte in ligne]
+    attribuer_roles(zones)
+    decoches = [dict(valeur=t.valeur, type=t.type, raison=t.a_verifier)
+                for _, trouvailles in zones for t in trouvailles if not t.coche]
+
+    masques = iter(zones)
+
+    def masquer() -> str:
+        texte, trouvailles = next(masques)
+        for t in reversed([t for t in trouvailles if t.coche]):
+            texte = texte[:t.debut] + coder(t) + texte[t.fin:]
+        return texte
+
+    texte = "\n".join((separateur or "").join(masquer() for _ in ligne) for ligne in grille)
     produit = sortie / (entree.name + ".txt")
     produit.write_text(texte, encoding="utf-8")
-    return produit
+    return produit, dict(decoches=decoches)
 
 
-MOTEURS = {"temoin": moteur_temoin, "simule": moteur_simule, "regles": moteur_regles}
+def moteur_regles_spacy(entree: Path, verite: dict, sortie: Path) -> tuple[Path, dict]:
+    """Sous-étape 3.2 : les règles, plus spaCy pour les noms de personnes."""
+    from app.moteur.nlp import charger_spacy
+
+    return moteur_regles(entree, verite, sortie, nlp=charger_spacy())
+
+
+MOTEURS = {"temoin": moteur_temoin, "simule": moteur_simule, "regles": moteur_regles,
+           "regles_spacy": moteur_regles_spacy}
+
+
+def classer_decoches(decoches: list[dict], verite: dict) -> list[dict]:
+    """Un élément décoché n'est pas masqué : un vrai nom décoché est un oubli."""
+    a_masquer = {plier(f["valeur"]) for f in verite["a_masquer"]}
+    a_garder = {plier(f["valeur"]) for f in verite["ne_pas_masquer"] + verite["indifferent"]}
+    for d in decoches:
+        v = plier(d["valeur"])
+        d["verdict"] = ("vrai nom : oubli" if v in a_masquer
+                        else "à juste titre" if v in a_garder else "hors liste")
+    return decoches
 
 
 # ---------------------------------------------------------------------------
@@ -241,6 +272,10 @@ def scorer_document(chemin: Path, verite: dict, moteur, sortie: Path) -> dict:
     if produit is None:
         resultat["statut"] = "non traité"
         return resultat
+    infos = {}
+    if isinstance(produit, tuple):
+        produit, infos = produit
+    resultat["decoches"] = classer_decoches(infos.get("decoches", []), verite)
 
     avant, texte_avant = compter_dans_fichier(chemin, groupes)
     apres, texte_apres = compter_dans_fichier(produit, groupes)
@@ -326,6 +361,9 @@ def totaliser(resultats: list[dict]) -> dict:
         codes=sum(r["codes"] for r in mesures),
         en_trop=sum(r["en_trop"] for r in mesures),
         fuites=sum(1 for r in mesures if r["fuite"] != "OK"),
+        decoches=sum(len(r.get("decoches", [])) for r in mesures),
+        decoches_oublis=sum(1 for r in mesures for d in r.get("decoches", [])
+                            if d["verdict"] == "vrai nom : oubli"),
         temps=round(sum(r["temps"] for r in mesures), 3),
         alertes_temps=sum(1 for r in mesures if r["temps_alerte"]),
     )
@@ -394,6 +432,12 @@ def lignes_resume(rapport: dict) -> list[str]:
     sortie += [f"  {doc} · {f['valeur']} · {f['perdus']}/{f['attendus']} masqué(s) à tort"
                for doc, f in fps] or ["  aucun"]
 
+    decoches = [(r["document"], d) for r in resultats for d in r.get("decoches", [])]
+    sortie += ["", f"Éléments décochés (montrés au CGP, non masqués) : {total.get('decoches', 0)}, "
+               f"dont {total.get('decoches_oublis', 0)} vrai(s) nom(s) = oubli(s)"]
+    sortie += [f"  {doc} · {d['valeur']} · {d['raison']} · {d['verdict']}"
+               for doc, d in decoches] or ["  aucun"]
+
     alertes = [(r["document"], a) for r in resultats for a in r["alertes"]]
     sortie += ["", "Alertes"]
     sortie += [f"  {doc} · {a}" for doc, a in alertes] or ["  aucune"]
@@ -459,10 +503,13 @@ def main():
     precedent = (rapport_precedent(args.comparer, args.controle)
                  if args.comparer is not None else None)
 
-    if args.moteur == "regles":
-        # Chargement de Presidio mesuré à part, hors du temps par document.
+    if args.moteur.startswith("regles"):
+        # Chargement de Presidio (et de spaCy) mesuré à part, hors du temps par document.
         debut = time.perf_counter()
         import app.moteur.reconnaisseurs  # noqa: F401
+        if args.moteur == "regles_spacy":
+            from app.moteur.nlp import charger_spacy
+            charger_spacy()
         print(f"Chargement du moteur : {time.perf_counter() - debut:.1f} s")
 
     resultats = []

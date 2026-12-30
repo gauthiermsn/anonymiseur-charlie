@@ -38,6 +38,16 @@ class MoteurSpacyLocal(SpacyNlpEngine):
         )
 
     def load(self) -> None:
+        self.nlp = {LANGUE: charger_spacy()}
+
+
+_SPACY = None
+
+
+def charger_spacy():
+    """Le modèle spaCy français, chargé une seule fois depuis le projet (jamais téléchargé)."""
+    global _SPACY
+    if _SPACY is None:
         try:
             import fr_core_news_md
         except ImportError as erreur:
@@ -45,7 +55,8 @@ class MoteurSpacyLocal(SpacyNlpEngine):
                 f"Le modèle français {MODELE} n'est pas installé dans le projet. "
                 "Relancez l'installation : uv pip install -r requirements.txt"
             ) from erreur
-        self.nlp = {LANGUE: fr_core_news_md.load()}
+        _SPACY = fr_core_news_md.load()
+    return _SPACY
 
 
 def creer_analyseur(reconnaisseurs=()) -> tuple[AnalyzerEngine, float]:

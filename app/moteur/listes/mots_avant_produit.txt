@@ -1,0 +1,23 @@
+# Mots qui annoncent un produit financier ou une société : le nom qui les suit
+# immédiatement (« fonds Carmignac », « SCPI Primovie », « assureur Generali ») n'est pas
+# masqué d'office : il sort « à vérifier », décoché, avec la raison.
+# Précédé d'une civilité, un nom est toujours masqué.
+# Un mot ou une expression par ligne ; majuscules et accents ne comptent pas.
+fonds
+sicav
+fcp
+fcpi
+fip
+scpi
+opci
+opcvm
+etf
+assureur
+assureurs
+compagnie
+mutuelle
+banque
+societe de gestion
+gestionnaire
+unites de compte
+uc

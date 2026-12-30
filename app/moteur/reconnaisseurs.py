@@ -18,8 +18,9 @@ Aucune exception propre à un cabinet n'est codée ici : c'est le rôle de la li
 « jamais masqués » (sous-étape 3.4).
 
 Chaque détecteur a une méthode `trouver(texte)` utilisable seule (tests unitaires,
-sans charger spaCy) ; `analyze` la branche dans Presidio. `detecter(texte)` lance
-tous les détecteurs et garde, quand deux résultats se chevauchent, le plus sûr.
+sans charger spaCy) ; `analyze` la branche dans Presidio. `detecter(texte, contexte, nlp)`
+lance tous les détecteurs, ajoute les personnes trouvées par spaCy si `nlp` est donné
+(sous-étape 3.2, voir personnes.py) et garde, quand deux résultats se chevauchent, le plus sûr.
 """
 
 import re
@@ -41,6 +42,7 @@ class Trouvaille:
     valeur: str
     score: float
     a_verifier: str = ""  # raison, vide si rien à vérifier
+    coche: bool = True    # décoché : montré au CGP, mais pas masqué tant qu'il ne le coche pas
 
 
 # Séparateurs admis dans un numéro : espace, espaces insécables, point, tiret.
@@ -82,7 +84,7 @@ class ReconnaisseurFrancais(EntityRecognizer):
     def analyze(self, text, entities, nlp_artifacts=None):
         return [
             RecognizerResult(t.type, t.debut, t.fin, t.score,
-                             recognition_metadata={"a_verifier": t.a_verifier})
+                             recognition_metadata={"a_verifier": t.a_verifier, "coche": t.coche})
             for t in self.trouver(text)
         ]
 
@@ -227,7 +229,10 @@ class ReconnaisseurEmail(ReconnaisseurFrancais):
 
 # Civilités (utilisées par les dates de naissance et par « civilité + nom »).
 CIVILITE = (r"(?:(?i:monsieur|madame|mademoiselle|messieurs|mesdames|mmes|mme\.?|mlle\.?|"
-            r"melle\.?)|MM\.|Mr\.?|MR\.?|M\.|Maître|MAÎTRE|Docteur|DOCTEUR|Me|Dr\.?|DR\.?)")
+            r"melle\.?)|MM\.?|Mr\.?|MR\.?|M\.|M(?=[ \u00a0][A-ZÀ-Ý])|Maître|MAÎTRE|Docteur|"
+            r"DOCTEUR|Me|Dr\.?|DR\.?|Pr\.?|PR\.)")
+# « veuve » reste visible, comme une civilité : « Madame veuve [CLIENT_1] ».
+VEUVE = r"(?i:veuve|vve\.?|veuf)"
 
 # ---------------------------------------------------------------------------
 # Adresses : numéro + voie + nom, puis le code postal s'il suit (« [ADRESSE_1] Lyon » :
@@ -236,7 +241,7 @@ CIVILITE = (r"(?:(?i:monsieur|madame|mademoiselle|messieurs|mesdames|mmes|mme\.?
 # ---------------------------------------------------------------------------
 
 VOIES = (r"rue|avenue|av\.|boulevard|bd|place|pl\.|all[ée]e|impasse|imp\.|chemin|ch\.|route|"
-         r"rte|quai|cours|square|passage|cit[ée]|lotissement|lieu-dit|voie|sentier|faubourg|"
+         r"rte|quai|cours|square|sq|passage|cit[ée]|lotissement|lieu-dit|voie|sentier|faubourg|"
          r"fg|rond-point|esplanade|promenade|villa|hameau|parvis|mail|mont[ée]e|traverse|"
          r"ruelle|venelle|clos|r[ée]sidence|r[ée]s\.|domaine")
 # « 18 Grande Rue » : un adjectif avant la voie ; la voie est alors le nom lui-même.
@@ -256,45 +261,73 @@ class ReconnaisseurAdresse(ReconnaisseurFrancais):
     CODE_POSTAL = re.compile(r"\d{5}\.?$")
     COMPLEMENT = re.compile(
         r"(?<![\w])(?:Résidence|RÉSIDENCE|Residence|Immeuble|IMMEUBLE|Lotissement|"
-        rf"Lieu-dit|Lieudit|LIEU-DIT|Hameau|Domaine){NOM_LIEU}{{1,4}}"
+        rf"Lieu-dit|Lieudit|LIEU-DIT|Hameau|Domaine|Villa|VILLA|Mas|MAS|Chalet|Bastide)"
+        rf"{NOM_LIEU}{{1,4}}"
         rf"(?:{ESPACE}*[-,]{ESPACE}*(?:Bât(?:iment)?\.?|Esc(?:alier)?\.?|Appt\.?|Appartement|"
         rf"Porte){ESPACE}*[A-Z0-9]{{1,4}}\b)*")
     BOITE = re.compile(rf"(?<![\w])(?:BP|B\.P\.|CS|TSA|Bo[îi]te postale){ESPACE}*\d{{1,6}}(?![\w])")
+    # Voie sans numéro (« route de la Plage ») : prise seulement si un code postal suit,
+    # sur la même ligne ou la suivante (sinon « la route de Lyon » serait masquée).
+    SANS_NUMERO = re.compile(rf"(?<![\w])(?:{VOIES})\.?(?![\w])", re.IGNORECASE)
+    # Complément après la voie : « , appt 14 », « - Bât. B », « 3e étage ».
+    SUITE_COMPLEMENT = re.compile(
+        rf"{ESPACE}*[,\-–]?{ESPACE}*(?:(?:appt|apt|app|appartement|bât(?:iment)?|bat|"
+        rf"esc(?:alier)?|[ée]tage|porte|logement|lot)\.?{ESPACE}*(?:n°{ESPACE}*)?[A-Z0-9]{{1,4}}"
+        rf"|\d{{1,2}}(?:e|er|ème|eme){ESPACE}+[ée]tage)(?![\w])", re.IGNORECASE)
     # Code postal juste après l'adresse : « , 69003 », « - 69003 », ou à la ligne.
     SUITE_CP = re.compile(rf"{ESPACE}*[,\-–]?{ESPACE}*\n?{ESPACE}*(\d{{5}})(?![\w])")
+    # Entre deux morceaux d'une même adresse : virgule, tiret ou retour à la ligne.
+    JOINTURE = re.compile(rf"{ESPACE}*[,\-–]?{ESPACE}*\n?{ESPACE}*")
     # Code postal seul : en début de ligne ou de cellule, suivi d'une ville.
     CP_SEUL = re.compile(rf"(?:^|(?<=[|;\n]))[ \u00a0]*(\d{{5}})(?={ESPACE}+[A-ZÀ-Ý])", re.M)
     CP_ANNONCE = re.compile(r"(?<![\w])\d{5}(?![\w])")
     MOTS_CP = re.compile(r"code.postal|\bcp\b")
 
     def _avec_code_postal(self, texte, fin):
+        """Ajoute les compléments (« appt 14 ») puis le code postal qui suivent."""
+        while s := self.SUITE_COMPLEMENT.match(texte, fin):
+            fin = s.end()
         s = self.SUITE_CP.match(texte, fin)
         return s.end(1) if s else fin
+
+    def _fin_du_nom(self, texte, fin):
+        """Fin du nom de la voie (dernier mot propre), ou None s'il n'y en a pas."""
+        mots, fin_propre = 0, None
+        while mots < 7:
+            s = self.MOT.match(texte, fin)
+            if not s:
+                break
+            mot = s.group(1)
+            if self.CODE_POSTAL.match(mot):  # le code postal est ajouté plus bas
+                break
+            # Un mot qui commence par une majuscule ou un chiffre est un mot du nom ;
+            # une particule (« de la ») n'est gardée que si un vrai mot suit.
+            if not re.fullmatch(PARTICULES, mot, re.IGNORECASE):
+                if not self.PROPRE.fullmatch(mot):
+                    break
+                fin_propre = s.end()
+            fin, mots = s.end(), mots + 1
+        if fin_propre and texte[fin_propre - 1] == "." \
+                and not re.search(r"\b\w{1,4}\.$", texte[:fin_propre]):
+            fin_propre -= 1  # point final de la phrase, pas une abréviation
+        return fin_propre
 
     def trouver(self, texte):
         resultats = []
         for m in self.VOIE.finditer(texte):
-            fin, mots, fin_propre = m.end(), 0, None
-            while mots < 7:
-                s = self.MOT.match(texte, fin)
-                if not s:
-                    break
-                mot = s.group(1)
-                if self.CODE_POSTAL.match(mot):  # le code postal est ajouté plus bas
-                    break
-                # Un mot qui commence par une majuscule ou un chiffre est un mot du nom ;
-                # une particule (« de la ») n'est gardée que si un vrai mot suit.
-                if not re.fullmatch(PARTICULES, mot, re.IGNORECASE):
-                    if not self.PROPRE.fullmatch(mot):
-                        break
-                    fin_propre = s.end()
-                fin, mots = s.end(), mots + 1
-            if fin_propre or m.group("adj"):
-                fin = fin_propre or m.end()
-                if texte[fin - 1] == "." and not re.search(r"\b\w{1,4}\.$", texte[:fin]):
-                    fin -= 1  # point final de la phrase, pas une abréviation
-                fin = self._avec_code_postal(texte, fin)
+            fin = self._fin_du_nom(texte, m.end())
+            if fin or m.group("adj"):
+                fin = self._avec_code_postal(texte, fin or m.end())
                 resultats.append(self._trouvaille(texte, m.start(), fin, 0.85))
+        for m in self.SANS_NUMERO.finditer(texte):
+            if any(r.debut <= m.start() < r.fin for r in resultats):
+                continue
+            fin = self._fin_du_nom(texte, m.end())
+            if fin:
+                avec_cp = self._avec_code_postal(texte, fin)
+                cp = self.SUITE_CP.search(texte, fin, avec_cp)
+                if cp and avec_cp > fin:
+                    resultats.append(self._trouvaille(texte, m.start(), avec_cp, 0.75))
         for motif, score in ((self.COMPLEMENT, 0.8), (self.BOITE, 0.8)):
             for m in motif.finditer(texte):
                 resultats.append(self._trouvaille(
@@ -305,7 +338,18 @@ class ReconnaisseurAdresse(ReconnaisseurFrancais):
             if mot_avant(texte, m.start(), self.MOTS_CP, fenetre=25):
                 resultats.append(self._trouvaille(texte, *m.span(), 0.6))
         # Un même code postal peut être vu deux fois : on ne garde que le plus long.
-        return garder_les_plus_surs(resultats)
+        resultats = garder_les_plus_surs(resultats)
+        # Morceaux qui se suivent (« Villa Mon Repos, route de la Plage, 83120 ») : une
+        # seule adresse.
+        fusion = []
+        for r in resultats:
+            precedent = fusion[-1] if fusion else None
+            if precedent and self.JOINTURE.fullmatch(texte, precedent.fin, r.debut):
+                fusion[-1] = self._trouvaille(texte, precedent.debut, r.fin,
+                                              max(precedent.score, r.score))
+            else:
+                fusion.append(r)
+        return fusion
 
 
 # ---------------------------------------------------------------------------
@@ -325,7 +369,13 @@ AGE_MINIMUM = 14  # une date entre parenthèses plus récente n'est pas une date
 class ReconnaisseurDateNaissance(ReconnaisseurFrancais):
     TYPE = "DATE_NAISSANCE"
     MOTIF = re.compile(rf"(?<![\w/.\-])(?:{DATE})(?![\w/])", re.IGNORECASE)
-    MOTS = re.compile(r"(?<!\w)(?:née?s?|née?\(e\)|ddn|d\.d\.n\.?)(?!\w)|naiss", re.IGNORECASE)
+    MOTS = re.compile(r"(?<!\w)(?:née?s?|née?\(e\)|ddn|d\.d\.n\.?)(?!\w)|naiss|anniversaire",
+                      re.IGNORECASE)
+    # Jour et mois sans l'année (« anniversaire le 12 février ») : à vérifier.
+    SANS_ANNEE = re.compile(rf"(?<![\w/.\-])(?:1er|0?[1-9]|[12]\d|3[01]){ESPACE}+(?:{MOIS})"
+                            rf"(?![\w])(?!{ESPACE}*(?:19|20)?\d{{2}}(?!\d))", re.IGNORECASE)
+    # Deuxième date reliée à une date de naissance : « nés le 4 mai 1961 et le 9 juin 1963 ».
+    LIEN = re.compile(rf"{ESPACE}*(?:,|et|ou|&){ESPACE}*(?:(?:le|en){ESPACE}+)?", re.IGNORECASE)
     COUPURE = re.compile(rf"(?:{DATE})|[.!?;](?:\s|$)", re.IGNORECASE)
     PARENTHESE = re.compile(rf"\({ESPACE}*({DATE}){ESPACE}*\)", re.IGNORECASE)
     # Un vrai nom juste avant : civilité + nom, Prénom Nom, ou NOM en majuscules.
@@ -341,14 +391,23 @@ class ReconnaisseurDateNaissance(ReconnaisseurFrancais):
             return int(quatre.group())
         return 1900 + int(date[-2:])
 
+    def _annoncee(self, texte, debut):
+        """Vrai si « né(e) », « naissance », « DDN »... est juste avant (même phrase)."""
+        avant = texte[max(0, debut - 45):debut]
+        mots = list(self.MOTS.finditer(avant))
+        # Le mot doit être proche, sans autre date ni fin de phrase entre les deux.
+        return bool(mots) and not self.COUPURE.search(avant[mots[-1].end():])
+
     def trouver(self, texte):
         resultats = []
         for m in self.MOTIF.finditer(texte):
-            avant = texte[max(0, m.start() - 45):m.start()]
-            mots = list(self.MOTS.finditer(avant))
-            # Le mot doit être proche, sans autre date ni fin de phrase entre les deux.
-            if mots and not self.COUPURE.search(avant[mots[-1].end():]):
+            precedente = resultats[-1] if resultats else None
+            if self._annoncee(texte, m.start()) or (
+                    precedente and self.LIEN.fullmatch(texte, precedente.fin, m.start())):
                 resultats.append(self._trouvaille(texte, *m.span(), 0.95))
+        for m in self.SANS_ANNEE.finditer(texte):
+            if self._annoncee(texte, m.start()):
+                resultats.append(self._trouvaille(texte, *m.span(), 0.6, "date sans l'année"))
         limite = date.today().year - AGE_MINIMUM
         for m in self.PARENTHESE.finditer(texte):
             if any(r.debut == m.start(1) for r in resultats):
@@ -438,8 +497,10 @@ class ReconnaisseurContrat(ReconnaisseurFrancais):
     Un nombre suivi de « € », « euros », « % » ou « ans » n'est jamais pris."""
 
     TYPE = "CONTRAT"
-    LETTRES = re.compile(rf"(?<![\w\-])[A-Z]{{2,4}}(?:-[A-Z]{{2,4}})?[ \-]?\d(?:[\d]|{SEP}\d)*"
-                         r"(?![\w\-])")
+    # « AV-2019-004521 », « GF/2021/0045 » (le « / » est admis, mais pas une date).
+    LETTRES = re.compile(rf"(?<![\w\-/])[A-Z]{{2,4}}(?:-[A-Z]{{2,4}})?[ \-/]?(?P<num>\d(?:[\d]|"
+                         r"[ \u00a0\u202f.\-/]?\d)*)(?![\w\-/])")
+    DATE_SEULE = re.compile(rf"(?:{DATE})$", re.IGNORECASE)
     MELANGE = re.compile(r"(?<![\w\-])(?=[A-Z0-9\-]*[A-Z])(?=[A-Z0-9\-]*\d)"
                          r"[A-Z0-9](?:[A-Z0-9]|-(?=[A-Z0-9]))*(?![\w\-])")
     CHIFFRES = re.compile(rf"(?<![\w.,/\-])\d+(?:[ \u00a0\-]\d+)*(?![\w,/]|\.\d)")
@@ -455,7 +516,8 @@ class ReconnaisseurContrat(ReconnaisseurFrancais):
 
         for m in self.LETTRES.finditer(texte):
             if len(chiffres(m.group()).lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")) >= 5 \
-                    and not suivi_d_un_montant(texte, m.end()):
+                    and not suivi_d_un_montant(texte, m.end()) \
+                    and not self.DATE_SEULE.match(m.group("num")):
                 resultats.append(self._trouvaille(texte, *m.span(), 0.6))
         for m in self.MELANGE.finditer(texte):
             n = sum(c.isdigit() for c in m.group())
@@ -508,52 +570,108 @@ achete vend etait avait sait connait prefere accepte refuse rappelle viendra
 """.split())
 
 
+# Colonne de tableau dont chaque cellule est un nom (le nom de la colonne est le contexte).
+COLONNE_NOM = re.compile(r"(?<![a-z])(?:noms?|prenoms?|conjoint|client|titulaire|enfants?|"
+                         r"beneficiaires?|souscripteur|epou(?:x|se)|nom_\w+|\w+_nom)(?![a-z])")
+CELLULE_NOM = re.compile(r"[^\W\d_][\w'’\- .]{1,60}")
+
+
+def cellule_nom(texte: str, contexte: str) -> list[Trouvaille]:
+    """Cellule courte, sans chiffre ni @, sous une colonne « nom », « prénom »... : un nom."""
+    if not contexte or not COLONNE_NOM.search(plier(contexte).replace(" ", "_")):
+        return []
+    valeur = texte.strip()
+    if not CELLULE_NOM.fullmatch(valeur) or len(valeur.split()) > 5:
+        return []
+    debut = texte.index(valeur)
+    return [Trouvaille("PERSONNE", debut, debut + len(valeur), valeur, 0.8)]
+
+
 class ReconnaisseurCivilite(ReconnaisseurFrancais):
+    """Le nom est pris en entier : prénom composé, particules (« Marie-Hélène de
+    Saint-Aubin », « de la Tour »), deux noms après une civilité au pluriel (« Mmes Durand
+    et Roche »), nom de naissance ou d'épouse (« née Roche », « épouse Durand »).
+    « veuve » reste visible, comme la civilité (« Madame veuve [CLIENT_1] »)."""
+
     TYPE = "PERSONNE"
     CIVILITES = re.compile(rf"(?<![\w.]){CIVILITE}(?:{ESPACE}+(?:et|ou|&){ESPACE}+{CIVILITE})*"
-                           rf"(?={ESPACE})")
+                           rf"(?:{ESPACE}+{VEUVE})?(?={ESPACE})")
+    # Mots qui annoncent un autre nom de la même personne, ou son conjoint.
+    AUTRE_NOM = re.compile(rf"(?<![\w])(?i:née?|ép\.|épouse|époux|{VEUVE})(?={ESPACE}+[A-ZÀ-Ý])")
+    PLURIEL = re.compile(r"(?i:messieurs|mesdames|mmes)|MM\.?")
+    MINUSCULES_PERMISES = re.compile(r"(?i:monsieur|madame|mademoiselle|mme\.?|mlle\.?|melle\.?)$")
+    SUITE_DE_NOMS = re.compile(rf"(?:,|{ESPACE}+(?:et|&)){ESPACE}+(?=[A-ZÀ-Ý])")
     MOT = re.compile(rf"{ESPACE}+([^\W\d_][\w'’\-]*\.?)")
-    TITRES = re.compile(rf"{CIVILITE}$")
+    TITRES = re.compile(rf"(?:{CIVILITE}|{VEUVE})$")
+    ARTICLE_APRES_PARTICULE = re.compile(rf"{ESPACE}+(?:(?i:la|le){ESPACE}+)?(?:[dl]['’])?[A-ZÀ-Ý]")
+
+    def lire_nom(self, texte, fin, minuscules=False):
+        """Lit le nom qui commence après `fin`.
+
+        Renvoie une Trouvaille, « titre » (« Madame la Présidente » n'est pas un nom) ou None."""
+        debut, dernier_propre, apres_particule = None, None, False
+        for i in range(6):
+            s = self.MOT.match(texte, fin)
+            if not s or self.TITRES.match(s.group(1)):
+                break
+            mot = s.group(1)
+            plie = plier(mot.rstrip("."))
+            if mot[0].isupper() or re.match(r"[dl]['’][A-ZÀ-Ý]", mot):
+                if plie in TITRES_FONCTION:
+                    return "titre"  # « Monsieur le Directeur », « Madame Présidente »
+                if debut is None:
+                    debut = s.start(1)
+                dernier_propre = s.end()
+                if mot.endswith(".") and len(mot) > 2:
+                    dernier_propre -= 1  # « Fabre. » : fin de phrase, pas une initiale
+                    break
+                apres_particule = False
+            elif i == 0 and plie in ARTICLES:
+                return "titre"  # « Madame la Présidente »
+            elif plie in PARTICULES_NOM or (apres_particule and plie in ARTICLES):
+                # « de La Tour », « de la Tour », « Marie-Hélène de Saint-Aubin » : une
+                # particule n'est gardée que si un mot à majuscule suit.
+                if not self.ARTICLE_APRES_PARTICULE.match(texte, s.end()):
+                    break
+                if debut is None:
+                    debut = s.start(1)
+                apres_particule = True
+            elif i == 0 and minuscules:
+                # Nom en minuscules : « monsieur durand » (un seul mot, pas un mot courant).
+                if mot.isalpha() and len(mot) >= 3 and plie not in MOTS_COURANTS:
+                    return self._trouvaille(texte, s.start(1), s.end(), 0.5, "nom en minuscules")
+                return None
+            else:
+                break
+            fin = s.end()
+        if debut is None or not dernier_propre:
+            return None
+        return self._trouvaille(texte, debut, dernier_propre, 0.7)
 
     def trouver(self, texte):
         resultats = []
         for m in self.CIVILITES.finditer(texte):
-            fin, debut, dernier_propre, titre = m.end(), None, None, False
-            for i in range(4):
-                s = self.MOT.match(texte, fin)
-                if not s or self.TITRES.match(s.group(1)):
-                    break
-                mot = s.group(1)
-                plie = plier(mot.rstrip("."))
-                if mot[0].isupper() or re.match(r"[dl]['’][A-ZÀ-Ý]", mot):
-                    if plie in TITRES_FONCTION:
-                        titre = True  # « Monsieur le Directeur », « Madame Présidente »
+            derniere = re.split(rf"{ESPACE}+(?:et|ou|&){ESPACE}+", m.group())[-1]
+            nom = self.lire_nom(texte, m.end(),
+                               minuscules=bool(self.MINUSCULES_PERMISES.match(derniere)))
+            if not isinstance(nom, Trouvaille):
+                continue
+            resultats.append(nom)
+            # « Mmes Durand et Roche », « MM. Durand, Roche et Petit » : chaque nom est pris.
+            if self.PLURIEL.match(m.group()):
+                while s := self.SUITE_DE_NOMS.match(texte, nom.fin):
+                    nom = self.lire_nom(texte, s.end() - 1)
+                    if not isinstance(nom, Trouvaille):
                         break
-                    dernier_propre = s.end()
-                    if mot.endswith(".") and len(mot) > 2:
-                        dernier_propre -= 1  # « Fabre. » : fin de phrase, pas une initiale
-                        if debut is None:
-                            debut = s.start(1)
-                        break
-                elif i == 0 and plie in ARTICLES:
-                    titre = True  # « Madame la Présidente »
-                    break
-                elif plie in PARTICULES_NOM and dernier_propre is None:
-                    pass  # « M. de La Tour »
-                elif i == 0 and dernier_propre is None:
-                    # Nom en minuscules : « monsieur durand » (un seul mot, pas un mot courant).
-                    if mot.isalpha() and len(mot) >= 3 and plie not in MOTS_COURANTS:
-                        resultats.append(self._trouvaille(texte, s.start(1), s.end(), 0.5,
-                                                          "nom en minuscules"))
-                    break
-                else:
-                    break
-                if debut is None:
-                    debut = s.start(1)
-                fin = s.end()
-            if not titre and debut is not None and dernier_propre:
-                resultats.append(self._trouvaille(texte, debut, dernier_propre, 0.7))
-        return resultats
+                    resultats.append(nom)
+        for m in self.AUTRE_NOM.finditer(texte):
+            nom = self.lire_nom(texte, m.end())
+            if isinstance(nom, Trouvaille) and plier(nom.valeur) not in ARTICLES \
+                    and not re.fullmatch(MOIS, nom.valeur, re.IGNORECASE):
+                resultats.append(nom)
+        # Un même nom peut être lu deux fois (« Madame veuve Durand ») : une seule fois.
+        uniques = {(r.debut, r.fin): r for r in resultats}
+        return sorted(uniques.values(), key=lambda r: r.debut)
 
 
 # ---------------------------------------------------------------------------
@@ -585,13 +703,24 @@ def codes_isin(texte: str) -> list[tuple[int, int]]:
     return [m.span() for m in ISIN.finditer(texte) if isin_valide(m.group())]
 
 
-def detecter(texte: str, contexte: str = "") -> list[Trouvaille]:
-    """Lance tous les détecteurs par règles sur `texte`.
+def detecter(texte: str, contexte: str = "", nlp=None) -> list[Trouvaille]:
+    """Lance tous les détecteurs sur `texte` : les règles, et spaCy si `nlp` est donné.
 
     `contexte` est placé devant le texte pour la recherche des mots (« date_naissance »
     en tête d'une colonne de tableau, par exemple) ; les positions rendues sont celles
     de `texte`, et rien n'est pris dans le contexte lui-même.
-    Un code ISIN valide n'est jamais masqué."""
+    Un code ISIN valide n'est jamais masqué. Les noms sont combinés par
+    `personnes.assembler` (le plus long gagne ; un autre type gagne sur sa partie)."""
+    from app.moteur import personnes
+
+    spans = personnes.spans_spacy(nlp, texte) if nlp is not None else []
+    proteges = codes_isin(texte)
+    spans = [s for s in spans if not any(s[0] < f and s[1] > d for d, f in proteges)]
+    return personnes.assembler(texte, detecter_regles(texte, contexte), spans)
+
+
+def detecter_regles(texte: str, contexte: str = "") -> list[Trouvaille]:
+    """Résultats bruts des détecteurs par règles (avant le choix entre chevauchements)."""
     global _TOUS
     if _TOUS is None:
         _TOUS = reconnaisseurs_francais()
@@ -608,4 +737,4 @@ def detecter(texte: str, contexte: str = "") -> list[Trouvaille]:
             t.debut -= len(prefixe)
             t.fin -= len(prefixe)
             trouvailles.append(t)
-    return garder_les_plus_surs(trouvailles)
+    return trouvailles + cellule_nom(texte, contexte)
